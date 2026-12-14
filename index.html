@@ -500,6 +500,129 @@
       font-weight: 700;
     }
 
+    /* =========================================================================
+       BUILT-IN LITTLE KITCHEN BOT ("MADBOT") STYLES
+       ========================================================================= */
+    .bot-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bot-hero-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .bot-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--accent), #F59E0B);
+      color: #FFFFFF;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .bot-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .bot-chip {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .bot-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+
+    .bot-bubble {
+      max-width: 88%;
+      padding: 11px 14px;
+      border-radius: 18px;
+      font-size: 13.5px;
+      line-height: 1.48;
+      white-space: pre-line;
+    }
+
+    .bot-bubble.assistant {
+      align-self: flex-start;
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 6px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .bot-bubble.user {
+      align-self: flex-end;
+      background: var(--ink);
+      color: #FFFFFF;
+      border-bottom-right-radius: 6px;
+    }
+
+    .bot-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .bot-ask-btn {
+      height: 44px;
+      padding: 0 15px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .photo-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .photo-mini-btn {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink-secondary);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
     .grocery-item {
       background: #FFFFFF;
       border-radius: 16px;
@@ -1300,6 +1423,11 @@
       <section id="view-saved" class="hidden">
         <div id="savedFeed" class="recipe-list"></div>
       </section>
+
+      <!-- View 4: Built-in Little Kitchen Bot (MadBot) -->
+      <section id="view-bot" class="hidden">
+        <div id="botTabContainer" class="bot-panel"></div>
+      </section>
     </main>
 
     <!-- ===================================================================
@@ -1365,6 +1493,19 @@
           </svg>
         </span>
         <span class="tab-label">Saved</span>
+      </button>
+
+      <button id="tab-bot" onclick="switchTab('bot')" class="ios-press tab-btn">
+        <span class="tab-icon-wrap">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="8" width="16" height="11" rx="4"></rect>
+            <path d="M12 3v5"></path>
+            <circle cx="9" cy="13.5" r="1.2" fill="currentColor"></circle>
+            <circle cx="15" cy="13.5" r="1.2" fill="currentColor"></circle>
+            <path d="M9 16.5h6"></path>
+          </svg>
+        </span>
+        <span class="tab-label">MadBot</span>
       </button>
     </nav>
 
@@ -1485,9 +1626,61 @@
 
   <script>
     /* =========================================================================
-       RICH FOOD VISUAL GENERATOR (HTML5 CANVAS DATA URLS + SAFE FALLBACKS)
+       RICH FOOD VISUAL GENERATOR + REAL-LIFE PHOTO FALLBACKS & CACHE
        ========================================================================= */
     const GENERATED_FOOD_IMAGES = {};
+    const PHOTO_CACHE_KEY = "yallah_photo_cache_v1";
+    let photoCache = loadJSON(PHOTO_CACHE_KEY, {});
+
+    const REAL_FOOD_PHOTO_POOL = {
+      Beef: [
+        "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=900&q=80"
+      ],
+      Chicken: [
+        "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=900&q=80"
+      ],
+      Pasta: [
+        "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=900&q=80"
+      ],
+      Quick: [
+        "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format&fit=crop&w=900&q=80"
+      ],
+      "Burgers & Wraps": [
+        "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=80"
+      ]
+    };
+
+    function getCandidatePhotosForRecipe(recipe) {
+      const list = [];
+      if (recipe.imageUrl && /^https?:\/\//i.test(recipe.imageUrl.trim())) {
+        list.push(recipe.imageUrl.trim());
+      }
+      if (Array.isArray(recipe.photoFallbacks)) {
+        recipe.photoFallbacks.forEach(u => {
+          if (u && !list.includes(u)) list.push(u);
+        });
+      }
+      const pool = REAL_FOOD_PHOTO_POOL[recipe.category] || REAL_FOOD_PHOTO_POOL.Quick;
+      pool.forEach(u => {
+        if (!list.includes(u)) list.push(u);
+      });
+      return list;
+    }
 
     function generateFoodArtworkDataUrl(recipe) {
       try {
@@ -1651,8 +1844,10 @@
     }
 
     function getRecipeImageSrc(recipe) {
-      if (recipe.imageUrl && /^https?:\/\//i.test(recipe.imageUrl.trim())) {
-        return recipe.imageUrl.trim();
+      const candidates = getCandidatePhotosForRecipe(recipe);
+      const offset = photoCache[recipe.id]?.index || 0;
+      if (candidates.length > 0) {
+        return candidates[offset % candidates.length];
       }
       if (!GENERATED_FOOD_IMAGES[recipe.id]) {
         GENERATED_FOOD_IMAGES[recipe.id] = generateFoodArtworkDataUrl(recipe);
@@ -1660,13 +1855,48 @@
       return GENERATED_FOOD_IMAGES[recipe.id];
     }
 
+    function cycleRecipePhoto(recipeId) {
+      const recipe = state.recipes.find(r => r.id === recipeId);
+      if (!recipe) return;
+      const candidates = getCandidatePhotosForRecipe(recipe);
+      if (candidates.length <= 1) {
+        showToast("No alternate photo for this dish");
+        return;
+      }
+      const currentIdx = photoCache[recipeId]?.index || 0;
+      const nextIdx = (currentIdx + 1) % candidates.length;
+      photoCache[recipeId] = { index: nextIdx, url: candidates[nextIdx] };
+      try {
+        localStorage.setItem(PHOTO_CACHE_KEY, JSON.stringify(photoCache));
+      } catch (e) {}
+      renderDiscoverFeed();
+      renderSavedFeed();
+      if (state.activeRecipeId === recipeId) {
+        renderRecipeModalContent();
+      }
+      showToast("Switched dish photo");
+    }
+
     function handleRecipeImgError(imgEl, recipeId) {
       try {
         const recipe = state.recipes.find(r => r.id === recipeId);
-        const fallback = recipe ? generateFoodArtworkDataUrl(recipe) : "";
-        if (fallback && imgEl.src !== fallback) {
-          imgEl.src = fallback;
-          return;
+        if (recipe) {
+          const candidates = getCandidatePhotosForRecipe(recipe);
+          const currentIdx = photoCache[recipeId]?.index || 0;
+          const nextIdx = currentIdx + 1;
+          if (nextIdx < candidates.length) {
+            photoCache[recipeId] = { index: nextIdx, url: candidates[nextIdx] };
+            try {
+              localStorage.setItem(PHOTO_CACHE_KEY, JSON.stringify(photoCache));
+            } catch (e) {}
+            imgEl.src = candidates[nextIdx];
+            return;
+          }
+          const fallback = generateFoodArtworkDataUrl(recipe);
+          if (fallback && imgEl.src !== fallback) {
+            imgEl.src = fallback;
+            return;
+          }
         }
       } catch (e) {
         // Ignore
@@ -1679,7 +1909,7 @@
     }
 
     /* =========================================================================
-       FULL-FLAVOR RECIPE CATALOG (24 COMPLETE DISHES)
+       FULL-FLAVOR RECIPE CATALOG (34 COMPLETE DISHES, HEAVY ON QUICK & EASY)
        ========================================================================= */
     const INITIAL_RECIPES = [
       {
@@ -1687,6 +1917,7 @@
         title: "One Pot Beef & Mozzarella Skillet Lasagna",
         category: "Beef",
         tags: ["Beef", "Pasta"],
+        imageUrl: "https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=900&q=80",
         prepTime: 10,
         cookTime: 25,
         baseServings: 4,
@@ -2417,6 +2648,287 @@
           { text: "Sear beef in butter and oil until browned, remove, then sauté mushrooms in the same pan.", timerMins: 7, timerLabel: "Sear Beef & Mushrooms" },
           { text: "Pour in beef broth and Dijon mustard to simmer briefly, remove from heat, stir in sour cream, and toss with beef and noodles.", timerMins: 3, timerLabel: "Simmer Stroganoff Sauce" }
         ]
+      },
+      {
+        id: "ten-min-cheesy-ham-egg-toastie",
+        title: "10-Min Cheesy Ham & Fried Egg Melt",
+        category: "Quick",
+        tags: ["Quick", "Burgers & Wraps"],
+        imageUrl: "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=900&q=80",
+        prepTime: 3,
+        cookTime: 7,
+        baseServings: 2,
+        calories: 510,
+        protein: 32,
+        carbs: 28,
+        fat: 29,
+        emoji: "🥪",
+        tone: "tone-gold",
+        summary: "Ultra-fast weekday melt with sliced deli ham, sharp cheddar, buttered toast, and a runny fried egg on top.",
+        ingredients: [
+          { qty: 4, unit: "slices", name: "Thick sandwich bread" },
+          { qty: 120, unit: "g", name: "Sliced cooked ham" },
+          { qty: 100, unit: "g", name: "Cheddar cheese, sliced or grated" },
+          { qty: 2, unit: "large", name: "Eggs" },
+          { qty: 20, unit: "g", name: "Salted butter" }
+        ],
+        steps: [
+          { text: "Layer ham and cheddar between buttered bread slices and toast in a skillet until golden and melted.", timerMins: 5, timerLabel: "Toast Cheesy Melt" },
+          { text: "Fry the two eggs in a little butter until whites are set and yolks stay jammy, then crown each melt.", timerMins: 2, timerLabel: "Fry Top Eggs" }
+        ]
+      },
+      {
+        id: "air-fryer-garlic-parmesan-chicken-bites",
+        title: "15-Min Garlic Parmesan Chicken Bites",
+        category: "Quick",
+        tags: ["Quick", "Chicken"],
+        imageUrl: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=900&q=80",
+        prepTime: 5,
+        cookTime: 10,
+        baseServings: 3,
+        calories: 465,
+        protein: 45,
+        carbs: 6,
+        fat: 28,
+        emoji: "🍗",
+        tone: "tone-amber",
+        summary: "Bite-size chicken breast or thigh chunks tossed in oil, garlic powder, paprika, butter, and grated parmesan for a fast high-protein bite.",
+        ingredients: [
+          { qty: 600, unit: "g", name: "Chicken breast, cut into bite-size chunks" },
+          { qty: 1.5, unit: "tbsp", name: "Olive oil" },
+          { qty: 1.5, unit: "tsp", name: "Garlic powder & 1 tsp paprika" },
+          { qty: 35, unit: "g", name: "Grated parmesan cheese" },
+          { qty: 15, unit: "g", name: "Melted butter" }
+        ],
+        steps: [
+          { text: "Toss chicken chunks with olive oil, garlic powder, paprika, salt, and pepper.", timerMins: null },
+          { text: "Cook in an air fryer at 200°C (400°F) or hot skillet until golden and cooked through, shaking halfway.", timerMins: 10, timerLabel: "Cook Chicken Bites" },
+          { text: "Toss hot chicken with melted butter and grated parmesan right before eating.", timerMins: null }
+        ]
+      },
+      {
+        id: "quick-ground-beef-cheddar-skillet-rice",
+        title: "18-Min Ground Beef & Cheddar Skillet",
+        category: "Quick",
+        tags: ["Quick", "Beef"],
+        imageUrl: "https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?auto=format&fit=crop&w=900&q=80",
+        prepTime: 4,
+        cookTime: 14,
+        baseServings: 4,
+        calories: 590,
+        protein: 40,
+        carbs: 36,
+        fat: 30,
+        emoji: " skillet",
+        tone: "tone-chili",
+        summary: "One-pan weeknight staple with seasoned ground beef, pre-cooked rice or microwave rice pouch, tomato sauce, and melted cheddar.",
+        ingredients: [
+          { qty: 500, unit: "g", name: "Ground beef" },
+          { qty: 2, unit: "pouches (500g)", name: "Pre-cooked steamed rice" },
+          { qty: 250, unit: "ml", name: "Tomato passata or marinara sauce" },
+          { qty: 130, unit: "g", name: "Shredded cheddar cheese" },
+          { qty: 1, unit: "tsp", name: "Smoked paprika & garlic powder" }
+        ],
+        steps: [
+          { text: "Brown ground beef with smoked paprika, garlic powder, salt, and pepper in a large skillet.", timerMins: 7, timerLabel: "Brown Beef" },
+          { text: "Stir in pre-cooked rice and tomato sauce until hot and saucy, then top with cheddar until melted.", timerMins: 5, timerLabel: "Warm Rice & Melt Cheese" }
+        ]
+      },
+      {
+        id: "creamy-tuna-cheddar-melt-bowl",
+        title: "10-Min Creamy Tuna & Cheddar Melts",
+        category: "Quick",
+        tags: ["Quick"],
+        imageUrl: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80",
+        prepTime: 5,
+        cookTime: 5,
+        baseServings: 2,
+        calories: 480,
+        protein: 38,
+        carbs: 26,
+        fat: 24,
+        emoji: "🥪",
+        tone: "tone-gold",
+        summary: "Savory canned tuna mixed with mayo, Dijon mustard, and sharp cheddar piled onto toast and broiled or pan-toasted until bubbly.",
+        ingredients: [
+          { qty: 2, unit: "cans (300g drained)", name: "Chunk tuna in oil or spring water, drained" },
+          { qty: 3, unit: "tbsp", name: "Mayonnaise" },
+          { qty: 1, unit: "tsp", name: "Dijon mustard" },
+          { qty: 90, unit: "g", name: "Grated sharp cheddar" },
+          { qty: 4, unit: "slices", name: "Crusty bread" }
+        ],
+        steps: [
+          { text: "Mix drained tuna with mayonnaise, Dijon mustard, black pepper, and half the cheddar.", timerMins: null },
+          { text: "Spoon onto bread slices, top with remaining cheddar, and toast or broil until golden and bubbling.", timerMins: 5, timerLabel: "Toast Tuna Melts" }
+        ]
+      },
+      {
+        id: "sausage-pepper-egg-skillet",
+        title: "15-Min Sausage, Pepper & Egg Scramble",
+        category: "Quick",
+        tags: ["Quick", "Burgers & Wraps"],
+        imageUrl: "https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format&fit=crop&w=900&q=80",
+        prepTime: 5,
+        cookTime: 10,
+        baseServings: 3,
+        calories: 545,
+        protein: 31,
+        carbs: 11,
+        fat: 41,
+        emoji: "🍳",
+        tone: "tone-amber",
+        summary: "Sliced smoked or breakfast sausage seared with bell peppers and folded into fluffy scrambled eggs with feta or cheddar.",
+        ingredients: [
+          { qty: 250, unit: "g", name: "Smoked or breakfast sausage links, sliced" },
+          { qty: 6, unit: "large", name: "Eggs, whisked" },
+          { qty: 1, unit: "medium", name: "Bell pepper, diced" },
+          { qty: 60, unit: "g", name: "Crumbled feta or shredded cheddar" },
+          { qty: 15, unit: "g", name: "Butter" }
+        ],
+        steps: [
+          { text: "Sear sliced sausage and diced bell pepper in a skillet until browned and tender.", timerMins: 6, timerLabel: "Sear Sausage & Pepper" },
+          { text: "Add butter and whisked eggs, stirring gently over medium-low heat until soft curds form, then stir in cheese.", timerMins: 4, timerLabel: "Scramble with Cheese" }
+        ]
+      },
+      {
+        id: "garlic-butter-steak-bites-12min",
+        title: "12-Min Garlic Butter Steak Bites",
+        category: "Quick",
+        tags: ["Quick", "Beef"],
+        imageUrl: "https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=900&q=80",
+        prepTime: 4,
+        cookTime: 8,
+        baseServings: 2,
+        calories: 575,
+        protein: 47,
+        carbs: 2,
+        fat: 41,
+        emoji: "🥩",
+        tone: "tone-chili",
+        summary: "Juicy sirloin or ribeye cubes seared fast in a blazing skillet and basted with salted butter, minced garlic, and parsley.",
+        ingredients: [
+          { qty: 450, unit: "g", name: "Sirloin or ribeye steak, cut into 1-inch cubes" },
+          { qty: 35, unit: "g", name: "Salted butter" },
+          { qty: 1, unit: "tbsp", name: "High-heat cooking oil" },
+          { qty: 3, unit: "cloves", name: "Garlic, minced" },
+          { qty: 2, unit: "tbsp", name: "Chopped fresh parsley" }
+        ],
+        steps: [
+          { text: "Pat steak cubes dry and season with salt and black pepper. Sear in hot oil without crowding.", timerMins: 5, timerLabel: "Sear Steak Cubes" },
+          { text: "Drop in salted butter, minced garlic, and parsley; toss for 2 minutes until fragrant and glazed.", timerMins: 2, timerLabel: "Garlic Butter Toss" }
+        ]
+      },
+      {
+        id: "quick-creamy-bacon-pea-pasta",
+        title: "15-Min Creamy Bacon & Cheese Pasta",
+        category: "Quick",
+        tags: ["Quick", "Pasta"],
+        imageUrl: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=900&q=80",
+        prepTime: 4,
+        cookTime: 11,
+        baseServings: 3,
+        calories: 605,
+        protein: 24,
+        carbs: 58,
+        fat: 30,
+        emoji: "🍝",
+        tone: "tone-gold",
+        summary: "Fast penne or fusilli tossed with crispy bacon, sweet peas, heavy cream, and parmesan in a single pan.",
+        ingredients: [
+          { qty: 270, unit: "g", name: "Penne or fusilli pasta" },
+          { qty: 150, unit: "g", name: "Smoked bacon bits or diced bacon" },
+          { qty: 120, unit: "g", name: "Frozen green peas" },
+          { qty: 150, unit: "ml", name: "Heavy cream" },
+          { qty: 50, unit: "g", name: "Grated parmesan cheese" }
+        ],
+        steps: [
+          { text: "Boil pasta until al dente, adding frozen peas for the last 2 minutes, then drain.", timerMins: 9, timerLabel: "Boil Pasta & Peas" },
+          { text: "Crisp bacon in a skillet, pour in heavy cream and parmesan, simmer briefly, and toss with pasta.", timerMins: 3, timerLabel: "Cream & Toss" }
+        ]
+      },
+      {
+        id: "crispy-chicken-quesadilla-14min",
+        title: "14-Min Rotisserie Chicken & Cheese Quesadilla",
+        category: "Quick",
+        tags: ["Quick", "Burgers & Wraps", "Chicken"],
+        imageUrl: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=900&q=80",
+        prepTime: 5,
+        cookTime: 9,
+        baseServings: 3,
+        calories: 560,
+        protein: 38,
+        carbs: 36,
+        fat: 29,
+        emoji: "🫓",
+        tone: "tone-amber",
+        summary: "Shredded rotisserie or pan-cooked chicken with melted cheddar and mozzarella inside crisp golden tortillas.",
+        ingredients: [
+          { qty: 350, unit: "g", name: "Shredded cooked chicken" },
+          { qty: 3, unit: "large", name: "Flour tortillas" },
+          { qty: 150, unit: "g", name: "Shredded cheddar & mozzarella" },
+          { qty: 1, unit: "tsp", name: "Cumin & garlic powder" },
+          { qty: 15, unit: "g", name: "Butter" }
+        ],
+        steps: [
+          { text: "Season shredded chicken with cumin, garlic powder, salt, and pepper.", timerMins: null },
+          { text: "Fill tortillas with chicken and cheese, fold, and pan-fry in butter until crisp and gooey inside.", timerMins: 8, timerLabel: "Crisp Quesadillas" }
+        ]
+      },
+      {
+        id: "quick-smashed-egg-mayo-croissant-melt",
+        title: "10-Min Egg & Cheddar Croissant Melt",
+        category: "Quick",
+        tags: ["Quick", "Burgers & Wraps"],
+        imageUrl: "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=900&q=80",
+        prepTime: 4,
+        cookTime: 6,
+        baseServings: 2,
+        calories: 590,
+        protein: 23,
+        carbs: 34,
+        fat: 40,
+        emoji: "🥐",
+        tone: "tone-gold",
+        summary: "Flaky butter croissants filled with creamy mashed egg salad, chives, and melted cheddar.",
+        ingredients: [
+          { qty: 2, unit: "large", name: "Butter croissants, sliced open" },
+          { qty: 4, unit: "large", name: "Eggs, boiled or scrambled" },
+          { qty: 2, unit: "tbsp", name: "Mayonnaise" },
+          { qty: 70, unit: "g", name: "Shredded cheddar cheese" },
+          { qty: 1, unit: "tbsp", name: "Chopped chives" }
+        ],
+        steps: [
+          { text: "Mash eggs with mayonnaise, chives, salt, and pepper.", timerMins: 5, timerLabel: "Prep Eggs" },
+          { text: "Stuff croissants with egg mixture and cheddar, then warm briefly in a skillet or oven until cheese softens.", timerMins: 3, timerLabel: "Warm Croissants" }
+        ]
+      },
+      {
+        id: "quick-pepperoni-mozzarella-skillet-melt",
+        title: "12-Min Pepperoni & Mozzarella Skillet Melt",
+        category: "Quick",
+        tags: ["Quick", "Burgers & Wraps"],
+        imageUrl: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80",
+        prepTime: 4,
+        cookTime: 8,
+        baseServings: 2,
+        calories: 630,
+        protein: 29,
+        carbs: 35,
+        fat: 41,
+        emoji: "🍕",
+        tone: "tone-chili",
+        summary: "Crisp pepperoni slices, marinara dip, and stretchy mozzarella melted between toasted garlic-butter bread.",
+        ingredients: [
+          { qty: 4, unit: "slices", name: "Sourdough or country bread" },
+          { qty: 90, unit: "g", name: "Sliced pepperoni" },
+          { qty: 130, unit: "g", name: "Shredded mozzarella" },
+          { qty: 4, unit: "tbsp", name: "Marinara sauce" },
+          { qty: 20, unit: "g", name: "Garlic butter" }
+        ],
+        steps: [
+          { text: "Spread garlic butter on the outside of the bread and layer pepperoni, mozzarella, and a spoon of marinara inside.", timerMins: null },
+          { text: "Toast in a skillet over medium heat until golden and bubbly on both sides.", timerMins: 7, timerLabel: "Toast Skillet Melt" }
+        ]
       }
     ];
 
@@ -2481,40 +2993,6 @@
       updateShoppingBadge();
     }
 
-    function switchTab(tab) {
-      state.activeTab = tab;
-
-      ["recipes", "groceries", "saved"].forEach(t => {
-        const btn = document.getElementById(`tab-${t}`);
-        const view = document.getElementById(`view-${t}`);
-        if (t === tab) {
-          btn.classList.add("active");
-          view.classList.remove("hidden");
-        } else {
-          btn.classList.remove("active");
-          view.classList.add("hidden");
-        }
-      });
-
-      const headerTitle = document.getElementById("headerTitle");
-      const discoverControls = document.getElementById("discoverControls");
-
-      if (tab === "recipes") {
-        headerTitle.textContent = "Yallah der er mad!";
-        discoverControls.classList.remove("hidden");
-      } else if (tab === "groceries") {
-        headerTitle.textContent = "Groceries";
-        discoverControls.classList.add("hidden");
-        renderShoppingList();
-      } else if (tab === "saved") {
-        headerTitle.textContent = "Saved Recipes";
-        discoverControls.classList.add("hidden");
-        renderSavedFeed();
-      }
-
-      document.getElementById("mainScroll").scrollTop = 0;
-    }
-
     /* =========================================================================
        DISCOVER FEED, SEARCH & CATEGORY FILTERS
        ========================================================================= */
@@ -2570,6 +3048,7 @@
       const isFav = state.favorites.includes(recipe.id);
       const totalMins = (recipe.prepTime || 0) + (recipe.cookTime || 0);
       const imgSrc = getRecipeImageSrc(recipe);
+      const isQuick = recipe.category === "Quick" || (Array.isArray(recipe.tags) && recipe.tags.includes("Quick")) || totalMins <= 20;
 
       return `
         <article onclick="openRecipeModal('${recipe.id}')" class="ios-press recipe-card">
@@ -2587,6 +3066,7 @@
                 <span>${escapeHtml(recipe.category)}</span>
                 <span>•</span>
                 <span>${totalMins} min</span>
+                ${isQuick ? `<span>• ⚡ Easy</span>` : ""}
               </div>
               <h3 class="recipe-card-title">${escapeHtml(recipe.title)}</h3>
               <p class="recipe-card-summary">${escapeHtml(recipe.summary || "")}</p>
@@ -2812,6 +3292,15 @@
 
         <p class="detail-summary">${escapeHtml(recipe.summary || "")}</p>
 
+        <div class="photo-toolbar">
+          <button onclick="cycleRecipePhoto('${recipe.id}')" class="ios-press photo-mini-btn">
+            <span>📷 Next Photo</span>
+          </button>
+          <button onclick="setCustomRecipePhoto('${recipe.id}')" class="ios-press photo-mini-btn">
+            <span>🔗 Paste Photo URL</span>
+          </button>
+        </div>
+
         <div class="stats-grid">
           <div class="stat-box">
             <div class="stat-label">Prep</div>
@@ -2819,11 +3308,11 @@
           </div>
           <div class="stat-box">
             <div class="stat-label">Cook</div>
-            <div class="stat-val">${recipe.cookTime || 20}m</div>
+            <div class="stat-val accent">${recipe.cookTime || 15}m</div>
           </div>
           <div class="stat-box">
             <div class="stat-label">Servings</div>
-            <div class="stat-val accent">${scaledServings}</div>
+            <div class="stat-val">${scaledServings}</div>
           </div>
           <div class="stat-box">
             <div class="stat-label">Calories</div>
@@ -2832,121 +3321,100 @@
         </div>
 
         <div class="macro-banner">
-          <span>Macros (${state.portionMultiplier}x portion)</span>
-          <span><span class="macro-pill">${totalProtein}g</span> protein${recipe.fat ? ` • <span class="macro-pill">${recipe.fat * state.portionMultiplier}g</span> fat` : ""}${recipe.carbs ? ` • <span class="macro-pill">${recipe.carbs * state.portionMultiplier}g</span> carbs` : ""}</span>
-        </div>
-          <div>
-            <div class="detail-kicker">${escapeHtml(recipe.category)}</div>
-            <h2 class="detail-title">${escapeHtml(recipe.title)}</h2>
-          </div>
-        </div>
-
-        <p class="detail-summary">${escapeHtml(recipe.summary || "")}</p>
-
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-label">Prep</div>
-            <div class="stat-val">${recipe.prepTime || 10}m</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Cook</div>
-            <div class="stat-val">${recipe.cookTime || 20}m</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Servings</div>
-            <div class="stat-val accent">${scaledServings}</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Calories</div>
-            <div class="stat-val">${recipe.calories || 550}</div>
-          </div>
+          <span>Protein: <span class="macro-pill">${totalProtein}g</span></span>
+          ${recipe.carbs ? `<span>Carbs: <span class="macro-pill">${recipe.carbs * state.portionMultiplier}g</span></span>` : ""}
+          ${recipe.fat ? `<span>Fat: <span class="macro-pill">${recipe.fat * state.portionMultiplier}g</span></span>` : ""}
         </div>
 
         <div>
           <div class="section-header-row">
             <h3 class="section-title">Ingredients</h3>
-            <div class="scaler-group">
-              ${[1, 2, 3]
-                .map(
-                  m => `<button onclick="setPortionMultiplier(${m})" class="scaler-btn ${state.portionMultiplier === m ? "active" : ""}">${m}x</button>`
-                )
-                .join("")}
+            <div class="scaler-group" role="group" aria-label="Portion multiplier">
+              ${[1, 2, 3].map(mult => `
+                <button
+                  onclick="setPortionMultiplier(${mult})"
+                  class="ios-press scaler-btn ${state.portionMultiplier === mult ? "active" : ""}">
+                  ${mult}x
+                </button>
+              `).join("")}
             </div>
           </div>
 
           <div>${ingredientsHtml}</div>
 
-          <button onclick="sendRecipeToShoppingList('${recipe.id}')" class="ios-press add-all-groceries-btn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <button onclick="addRecipeIngredientsToShopping('${recipe.id}')" class="ios-press add-all-groceries-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
               <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
               <path d="M3 6h18"></path>
             </svg>
-            <span>Add All to Groceries</span>
+            <span>Add All to Groceries (${scaledServings} servings)</span>
           </button>
         </div>
 
         <div>
           <div class="section-header-row">
-            <h3 class="section-title">Instructions</h3>
-            <span style="font-size:12px; color:var(--ink-muted); font-weight:600;">Tap step when done</span>
+            <h3 class="section-title">How to Make It</h3>
           </div>
           <div>${stepsHtml}</div>
         </div>
       `;
     }
 
-    /* =========================================================================
-       GROCERIES SHOPPING LIST
-       ========================================================================= */
-    function sendRecipeToShoppingList(recipeId) {
+    function addRecipeIngredientsToShopping(recipeId) {
       const recipe = state.recipes.find(r => r.id === recipeId);
       if (!recipe) return;
 
       let addedCount = 0;
       recipe.ingredients.forEach(ing => {
         const qtyStr = formatQuantity(ing.qty, state.portionMultiplier);
-        const label = `${qtyStr ? qtyStr + " " + ing.unit + " " : ""}${ing.name}`;
-        state.shoppingList.unshift({
-          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          text: label,
-          recipeTitle: recipe.title,
-          done: false
-        });
-        addedCount++;
+        const text = `${qtyStr ? qtyStr + (ing.unit ? " " + ing.unit : "") + " " : ""}${ing.name}`.trim();
+        const exists = state.shoppingList.some(
+          item => !item.done && item.text.toLowerCase() === text.toLowerCase()
+        );
+        if (!exists) {
+          state.shoppingList.unshift({
+            id: `shop_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            text,
+            recipeTitle: recipe.title,
+            done: false
+          });
+          addedCount++;
+        }
       });
 
       saveState();
       updateShoppingBadge();
-      showToast(`Added ${addedCount} items to Groceries`);
+      renderShoppingList();
+      showToast(addedCount > 0 ? `Added ${addedCount} item${addedCount === 1 ? "" : "s"} to Groceries` : "Already in Groceries");
+    }
+
+    function toggleShoppingItem(itemId) {
+      const item = state.shoppingList.find(i => i.id === itemId);
+      if (!item) return;
+      item.done = !item.done;
+      saveState();
+      renderShoppingList();
+      updateShoppingBadge();
     }
 
     function addCustomShoppingItem(e) {
       e.preventDefault();
       const input = document.getElementById("customGroceryInput");
-      const val = input.value.trim();
-      if (!val) return;
+      const text = input.value.trim();
+      if (!text) return;
 
       state.shoppingList.unshift({
-        id: `${Date.now()}`,
-        text: val,
-        recipeTitle: "Extra Item",
+        id: `shop_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        text,
+        recipeTitle: "Custom item",
         done: false
       });
+
       input.value = "";
       saveState();
       renderShoppingList();
       updateShoppingBadge();
       showToast("Added to Groceries");
-    }
-
-    function toggleShoppingItem(id) {
-      const item = state.shoppingList.find(i => i.id === id);
-      if (item) {
-        item.done = !item.done;
-        saveState();
-        renderShoppingList();
-        updateShoppingBadge();
-      }
     }
 
     function clearCheckedShopping() {
@@ -2955,6 +3423,283 @@
       renderShoppingList();
       updateShoppingBadge();
       showToast("Cleared completed items");
+    }
+
+    function setCustomRecipePhoto(recipeId) {
+      const recipe = state.recipes.find(r => r.id === recipeId);
+      if (!recipe) return;
+      const entered = window.prompt("Paste a direct photo URL (https://...) for this dish:", recipe.imageUrl || "");
+      if (entered === null) return;
+      const clean = entered.trim();
+      if (clean && !/^https?:\/\//i.test(clean)) {
+        showToast("Please use a valid http(s) photo URL");
+        return;
+      }
+      recipe.imageUrl = clean;
+      photoCache[recipeId] = { index: 0, url: clean };
+      try {
+        localStorage.setItem(PHOTO_CACHE_KEY, JSON.stringify(photoCache));
+      } catch (e) {}
+      saveState();
+      renderDiscoverFeed();
+      renderSavedFeed();
+      renderRecipeModalContent();
+      showToast(clean ? "Photo updated!" : "Reset dish photo");
+    }
+
+    /* =========================================================================
+       BUILT-IN LITTLE KITCHEN BOT ("MADBOT") ENGINE & UI
+       ========================================================================= */
+    const BOT_HISTORY_KEY = "yallah_madbot_history_v1";
+    const BOT_API_KEY_STORAGE = "yallah_madbot_gemini_key_v1";
+
+    let botHistory = loadJSON(BOT_HISTORY_KEY, [
+      {
+        role: "assistant",
+        text: "Hey! I'm MadBot 👨‍🍳 Ask me about ingredient swaps (like cream, sour cream, parmesan, beef, or herbs), air fryer/pan shortcuts, or anything about the recipe you're viewing!"
+      }
+    ]);
+
+    function saveBotHistory() {
+      try {
+        localStorage.setItem(BOT_HISTORY_KEY, JSON.stringify(botHistory.slice(-40)));
+      } catch (e) {}
+    }
+
+    function getActiveContextRecipe() {
+      if (state.activeRecipeId) {
+        return state.recipes.find(r => r.id === state.activeRecipeId) || null;
+      }
+      return state.recipes[0] || null;
+    }
+
+    function generateLocalMadBotReply(rawQuestion, recipe) {
+      const q = rawQuestion.toLowerCase();
+
+      // 1. Recipe-specific questions
+      if (recipe && (q.includes("protein") || q.includes("calorie") || q.includes("kcal") || q.includes("macro"))) {
+        const mult = state.portionMultiplier || 1;
+        return `For "${recipe.title}" (${mult}x portion): about ${((recipe.calories || 550) * mult)} kcal and ${((recipe.protein || 40) * mult)}g protein per serving scale. Tap 1x / 2x / 3x in the recipe sheet to rescale ingredients automatically.`;
+      }
+
+      if (recipe && (q.includes("how long") || q.includes("time") || q.includes("minutes") || q.includes("cook"))) {
+        const prep = recipe.prepTime || 10;
+        const cook = recipe.cookTime || 15;
+        return `"${recipe.title}" takes about ${prep} min prep + ${cook} min cook (${prep + cook} min total). Tap any highlighted timer pill inside the steps to start a live countdown.`;
+      }
+
+      if (recipe && (q.includes("double") || q.includes("triple") || q.includes("portion") || q.includes("serving"))) {
+        return `Yes! Open "${recipe.title}" and tap 2x or 3x next to Ingredients to scale quantities up from ${recipe.baseServings} servings—just use a slightly wider pan so meat browns instead of steaming.`;
+      }
+
+      // 2. Ingredient swaps & alternatives
+      if (q.includes("heavy cream") || q.includes("cream")) {
+        return "Instead of heavy cream: use whole milk + a pat of butter, full-fat Greek yogurt (stirred in off the heat so it doesn't split), or sour cream thinned with a splash of broth.";
+      }
+      if (q.includes("sour cream") || q.includes("yogurt")) {
+        return "Instead of sour cream: full-fat Greek yogurt or crème fraîche works great—just stir it in over low/off heat for rich tang without curdling.";
+      }
+      if (q.includes("parmesan") || q.includes("cheddar") || q.includes("mozzarella") || q.includes("cheese")) {
+        return "Cheese swaps: swap parmesan for pecorino or aged cheddar; swap mozzarella for provolone or mild cheddar; swap cheddar for Monterey Jack, gouda, or Swiss.";
+      }
+      if (q.includes("ground beef") || q.includes("beef") || q.includes("steak")) {
+        return "Beef swaps: swap ground beef for ground pork, ground turkey, or crumbled sausage; swap steak cubes for chicken thighs or pork tenderloin.";
+      }
+      if (q.includes("chicken")) {
+        return "Chicken swaps: chicken thighs stay juicier in skillets and stews, while chicken breast is leaner—cut breast into even bite-size pieces so it cooks fast without drying out.";
+      }
+      if (q.includes("butter") || q.includes("oil")) {
+        return "Fat swaps: salted butter, unsalted butter + pinch of salt, olive oil, ghee, or bacon drippings all work—use higher-smoke-point oil/ghee for searing hot.";
+      }
+      if (q.includes("herb") || q.includes("basil") || q.includes("parsley") || q.includes("cilantro")) {
+        return "No fresh herbs? Use 1/3 as much dried herbs (like dried oregano or Italian seasoning) stirred in during cooking, or finish with a squeeze of lemon/lime for brightness.";
+      }
+      if (q.includes("air fryer") || q.includes("oven") || q.includes("shortcut") || q.includes("faster") || q.includes("quick")) {
+        return "Quick kitchen shortcut: pre-chopped veggies, pre-cooked rice/noodles, and rotisserie/pre-diced meat cut prep in half. For air frying, cook around 190–200°C and shake the basket halfway.";
+      }
+      if (q.includes("spice") || q.includes("flavor") || q.includes("boost") || q.includes("season")) {
+        return "Instant flavor boosters: smoked paprika, garlic powder, Dijon mustard, soy sauce, a splash of Worcestershire, or fresh lemon juice/vinegar right at the end to wake up rich sauces.";
+      }
+
+      // 3. Fallback tailored to current recipe if available
+      if (recipe) {
+        const ingNames = recipe.ingredients.slice(0, 4).map(i => i.name).join(", ");
+        return `Looking at "${recipe.title}" (key ingredients: ${ingNames}). Ask me for a swap for any of those ingredients, a faster cooking shortcut, or spice ideas!`;
+      }
+
+      return "Ask me any ingredient swap (like cream, cheese, beef, chicken, or herbs), timing/portion tip, or flavor boost!";
+    }
+
+    async function askMadBot(questionText) {
+      const clean = (questionText || "").trim();
+      if (!clean) return;
+
+      botHistory.push({ role: "user", text: clean });
+      saveBotHistory();
+      renderMadBotView();
+
+      const recipe = getActiveContextRecipe();
+      const apiKey = (localStorage.getItem(BOT_API_KEY_STORAGE) || "").trim();
+
+      if (apiKey) {
+        try {
+          const contextLine = recipe
+            ? `Active recipe: ${recipe.title}. Ingredients: ${recipe.ingredients.map(i => i.name).join(", ")}.`
+            : "No specific recipe selected.";
+          const resp = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [
+                  {
+                    parts: [
+                      {
+                        text: `You are MadBot, a concise, helpful home-cooking helper inside the app "Yallah der er mad!". ${contextLine}\nUser question: ${clean}`
+                      }
+                    ]
+                  }
+                ]
+              })
+            }
+          );
+          if (resp.ok) {
+            const data = await resp.json();
+            const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (replyText) {
+              botHistory.push({ role: "assistant", text: replyText.trim() });
+              saveBotHistory();
+              renderMadBotView();
+              return;
+            }
+          }
+        } catch (err) {
+          // Fall back cleanly to built-in engine
+        }
+      }
+
+      const localReply = generateLocalMadBotReply(clean, recipe);
+      botHistory.push({ role: "assistant", text: localReply });
+      saveBotHistory();
+      renderMadBotView();
+    }
+
+    function configureMadBotKey() {
+      const current = localStorage.getItem(BOT_API_KEY_STORAGE) || "";
+      const next = window.prompt("Optional Gemini API key (leave blank to use built-in offline MadBot):", current);
+      if (next === null) return;
+      try {
+        if (next.trim()) {
+          localStorage.setItem(BOT_API_KEY_STORAGE, next.trim());
+          showToast("Gemini key saved for MadBot");
+        } else {
+          localStorage.removeItem(BOT_API_KEY_STORAGE);
+          showToast("Using built-in offline MadBot");
+        }
+      } catch (e) {}
+      renderMadBotView();
+    }
+
+    function clearMadBotChat() {
+      botHistory = [
+        {
+          role: "assistant",
+          text: "Fresh chat started! Ask me about ingredient swaps, shortcuts, or your current recipe."
+        }
+      ];
+      saveBotHistory();
+      renderMadBotView();
+    }
+
+    function renderMadBotView() {
+      const container = document.getElementById("botTabContainer");
+      if (!container) return;
+
+      const recipe = getActiveContextRecipe();
+      const hasKey = !!(localStorage.getItem(BOT_API_KEY_STORAGE) || "").trim();
+
+      const chips = [
+        "Swap heavy cream?",
+        "No parmesan or cheddar?",
+        "Air fryer / quick shortcut?",
+        recipe ? `How much protein in ${recipe.title}?` : "Spice & flavor boost?"
+      ];
+
+      container.innerHTML = `
+        <div class="bot-hero-card">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <div class="bot-avatar">🤖</div>
+            <div style="min-width:0;">
+              <div style="font-size:15px; font-weight:800;">MadBot Kitchen Helper</div>
+              <div style="font-size:11.5px; color:var(--ink-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                ${recipe ? `Context: ${escapeHtml(recipe.title)}` : "Ready to help"} • ${hasKey ? "AI Key Active" : "Instant Offline Mode"}
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button onclick="configureMadBotKey()" class="ios-press btn-subtle">Key</button>
+            <button onclick="clearMadBotChat()" class="ios-press btn-danger-soft">Clear</button>
+          </div>
+        </div>
+
+        <div class="bot-chips no-scrollbar">
+          ${chips.map(c => `<button onclick="askMadBot('${escapeJs(c)}')" class="ios-press bot-chip">${escapeHtml(c)}</button>`).join("")}
+        </div>
+
+        <div id="botMessagesList" class="bot-messages no-scrollbar">
+          ${botHistory.map(m => `<div class="bot-bubble ${m.role === "user" ? "user" : "assistant"}">${escapeHtml(m.text)}</div>`).join("")}
+        </div>
+
+        <form onsubmit="event.preventDefault(); const inp = document.getElementById('botQuestionInput'); askMadBot(inp.value); inp.value='';" class="bot-input-row">
+          <input id="botQuestionInput" type="text" class="custom-grocery-input" placeholder="Ask about swaps, timing, or ingredients..." />
+          <button type="submit" class="ios-press bot-ask-btn">Ask</button>
+        </form>
+      `;
+
+      const listEl = document.getElementById("botMessagesList");
+      if (listEl) {
+        listEl.scrollTop = listEl.scrollHeight;
+      }
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+
+      const headerTitle = document.getElementById("headerTitle");
+      const discoverControls = document.getElementById("discoverControls");
+
+      ["recipes", "groceries", "saved", "bot"].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const view = document.getElementById(`view-${t}`);
+        if (!btn || !view) return;
+        if (t === tab) {
+          btn.classList.add("active");
+          view.classList.remove("hidden");
+        } else {
+          btn.classList.remove("active");
+          view.classList.add("hidden");
+        }
+      });
+
+      if (tab === "recipes") {
+        headerTitle.textContent = "Yallah der er mad!";
+        discoverControls.classList.remove("hidden");
+      } else if (tab === "groceries") {
+        headerTitle.textContent = "Groceries";
+        discoverControls.classList.add("hidden");
+        renderShoppingList();
+      } else if (tab === "saved") {
+        headerTitle.textContent = "Saved Recipes";
+        discoverControls.classList.add("hidden");
+        renderSavedFeed();
+      } else if (tab === "bot") {
+        headerTitle.textContent = "MadBot";
+        discoverControls.classList.add("hidden");
+        renderMadBotView();
+      }
+
+      document.getElementById("mainScroll").scrollTop = 0;
     }
 
     function clearAllShopping() {
