@@ -13,24 +13,1234 @@
        DESIGN TOKENS & RESET
        ========================================================================= */
     :root {
-      --bg-outer: #EAE4DC;
+      --bg-outer: #ECE7E0;
       --bg-cream: #FAF8F5;
       --bg-card: #FFFFFF;
-      --bg-muted: #F3EFEA;
+      --bg-muted: #F2EEE9;
       --accent: #D9482B;
       --accent-dark: #B5361C;
       --accent-soft: rgba(217, 72, 43, 0.11);
       --amber: #D97706;
       --amber-soft: #FEF3C7;
       --emerald: #059669;
-      --ink: #1C1917;
+      --ink: #181512;
       --ink-secondary: #57534E;
       --ink-muted: #78716C;
-      --border: rgba(28, 25, 23, 0.08);
-      --shadow-card: 0 4px 18px -2px rgba(28, 25, 23, 0.06), 0 1px 3px rgba(28, 25, 23, 0.04);
-      --shadow-sheet: 0 -10px 40px rgba(28, 25, 23, 0.18);
+      --border: rgba(24, 21, 18, 0.08);
+      --border-strong: rgba(24, 21, 18, 0.14);
+      --shadow-card: 0 6px 22px -4px rgba(24, 21, 18, 0.06), 0 1px 3px rgba(24, 21, 18, 0.04);
+      --shadow-card-hover: 0 14px 30px -8px rgba(24, 21, 18, 0.11), 0 4px 10px -2px rgba(24, 21, 18, 0.05);
+      --shadow-sheet: 0 -14px 44px rgba(24, 21, 18, 0.2);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 16px);
+      --radius-card: 22px;
+      --radius-input: 13px;
+      --container-max: 460px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-outer);
+      background-image: radial-gradient(circle at 20% 0%, rgba(217, 72, 43, 0.06), transparent 45%),
+                        radial-gradient(circle at 85% 100%, rgba(217, 119, 6, 0.06), transparent 45%);
+      color: var(--ink);
+      overscroll-behavior-y: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================================
+       FLUID RESPONSIVE SHELL & VIEWPORT ADAPTATION
+       ========================================================================= */
+    .app-shell {
+      background-color: var(--bg-cream);
+      min-height: 100dvh;
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 64px -18px rgba(24, 21, 18, 0.22);
+      transition: max-width 0.25s ease, border-radius 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    @media (min-width: 520px) {
+      body {
+        padding: 20px 16px;
+      }
+      .app-shell {
+        min-height: calc(100dvh - 40px);
+        max-height: 920px;
+        border-radius: 36px;
+        overflow: hidden;
+        border: 1px solid var(--border-strong);
+      }
+    }
+
+    @media (min-width: 900px) {
+      :root {
+        --container-max: 760px;
+      }
+      body {
+        padding: 24px;
+      }
+      .app-shell {
+        min-height: calc(100dvh - 48px);
+        max-height: 940px;
+        border-radius: 32px;
+      }
+      .sheet-panel,
+      .filter-menu-sheet {
+        max-width: 640px !important;
+      }
+      .floating-timer {
+        max-width: 520px !important;
+      }
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Haptic-like Spring Press */
+    .ios-press {
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease, background-color 0.15s ease, box-shadow 0.18s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+    .ios-press:active {
+      transform: scale(0.965);
+      opacity: 0.88;
+    }
+    @media (hover: hover) {
+      .recipe-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-card-hover);
+        border-color: var(--border-strong);
+      }
+      .pill-btn:hover,
+      .filter-menu-btn:hover,
+      .lang-toggle-btn:hover,
+      .filter-ing-chip:hover {
+        border-color: var(--border-strong);
+      }
+    }
+
+    /* =========================================================================
+       STICKY IOS HEADER & SEARCH
+       ========================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 248, 245, 0.88);
+      backdrop-filter: saturate(180%) blur(22px);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
+      padding: calc(12px + var(--safe-top)) clamp(16px, 4vw, 24px) 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: clamp(20px, 4.8vw, 24px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .add-recipe-btn {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 12px rgba(217, 72, 43, 0.28);
+      flex-shrink: 0;
+    }
+
+    .lang-toggle-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 1px 3px rgba(24, 21, 18, 0.04);
+    }
+
+    .discover-controls {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--ink-muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 36px 0 36px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border);
+      background: rgba(24, 21, 18, 0.05);
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--ink);
+      transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .search-input:focus {
+      outline: none;
+      background: var(--bg-card);
+      border-color: rgba(217, 72, 43, 0.5);
+      box-shadow: 0 0 0 4px rgba(217, 72, 43, 0.12);
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 10px;
+      width: 26px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .category-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .pill-btn {
+      flex-shrink: 0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink-secondary);
+    }
+
+    .pill-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+      box-shadow: 0 3px 8px rgba(24, 21, 18, 0.18);
+    }
+
+    /* Compact 3-Line Filter Button & Popover Sheet */
+    .filter-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .filter-actions-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .filter-menu-btn {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 1px 3px rgba(24, 21, 18, 0.05);
+    }
+
+    .cook-guide-trigger {
+      flex: 1;
+      min-width: 0;
+      justify-content: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(217, 72, 43, 0.22);
+    }
+
+    .cook-guide-trigger span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .filter-menu-btn.filtered {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .active-filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .filter-active-chip {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .filter-menu-sheet {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: var(--container-max);
+      background: var(--bg-cream);
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      padding: 12px clamp(18px, 4vw, 24px) calc(24px + var(--safe-bottom));
+      box-shadow: var(--shadow-sheet);
+      animation: sheetSlideUp 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    .filter-option-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .filter-option-btn {
+      padding: 12px 14px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .filter-option-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .filter-section-label {
+      margin-top: 16px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-ingredient-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 9px;
+      max-height: 155px;
+      overflow-y: auto;
+      padding-bottom: 4px;
+    }
+
+    .filter-ing-chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .filter-ing-chip.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .filter-apply-btn {
+      width: 100%;
+      height: 46px;
+      margin-top: 14px;
+      border-radius: 15px;
+      border: none;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    /* =========================================================================
+       MAIN VIEWPORT & RESPONSIVE RECIPE GRID
+       ========================================================================= */
+    .main-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px clamp(16px, 4vw, 24px) 136px;
+    }
+
+    .feed-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+
+    .feed-meta-highlight {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .recipe-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .recipe-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+
+    .recipe-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      padding: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .recipe-card-body {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .recipe-thumb {
+      width: clamp(72px, 19vw, 84px);
+      height: clamp(72px, 19vw, 84px);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.6);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .recipe-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tone-chili { background: linear-gradient(135deg, #FEE2E2, #FFEDD5); }
+    .tone-amber { background: linear-gradient(135deg, #FEF3C7, #FFEDD5); }
+    .tone-gold  { background: linear-gradient(135deg, #FEF9C3, #FDE68A); }
+    .tone-earth { background: linear-gradient(135deg, #F5F5F4, #FDE68A); }
+    .tone-rose  { background: linear-gradient(135deg, #FFE4E6, #FFEDD5); }
+
+    .recipe-card-info {
+      flex: 1;
+      min-width: 0;
+      padding-right: 32px;
+    }
+
+    .recipe-card-kicker {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .recipe-card-title {
+      margin: 4px 0 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--ink);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .recipe-card-summary {
+      margin: 5px 0 0;
+      font-size: 12.5px;
+      line-height: 1.42;
+      color: var(--ink-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .fav-icon-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: none;
+      background: var(--bg-muted);
+      color: #A8A29E;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fav-icon-btn.saved {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .recipe-card-footer {
+      padding-top: 10px;
+      border-top: 1px solid rgba(24, 21, 18, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .meta-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-muted);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+    }
+
+    .cook-cta {
+      color: var(--accent);
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       GROCERIES TAB
+       ========================================================================= */
+    .grocery-banner {
+      background: var(--bg-card);
+      border-radius: 20px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .grocery-banner h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .grocery-banner p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .grocery-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-subtle {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--bg-muted);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .btn-danger-soft {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .custom-grocery-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .custom-grocery-input {
+      flex: 1;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--ink);
+    }
+
+    .custom-grocery-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(217, 72, 43, 0.1);
+    }
+
+    .btn-dark {
+      height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-input);
+      border: none;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       BUILT-IN LITTLE KITCHEN BOT ("MADBOT") STYLES
+       ========================================================================= */
+    .bot-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bot-hero-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .bot-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--accent), #F59E0B);
+      color: #FFFFFF;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .bot-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .bot-chip {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .bot-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: clamp(280px, 46dvh, 460px);
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+
+    .bot-bubble {
+      max-width: 88%;
+      padding: 11px 14px;
+      border-radius: 18px;
+      font-size: 13.5px;
+      line-height: 1.48;
+      white-space: pre-line;
+    }
+
+    .bot-bubble.assistant {
+      align-self: flex-start;
+      background: var(--bg-card);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 6px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .bot-bubble.user {
+      align-self: flex-end;
+      background: var(--ink);
+      color: #FFFFFF;
+      border-bottom-right-radius: 6px;
+    }
+
+    .bot-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .bot-ask-btn {
+      height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-input);
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .bot-match-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .bot-match-card {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--ink);
+    }
+
+    .bot-match-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      display: block;
+    }
+
+    .bot-match-meta {
+      font-size: 11px;
+      color: var(--ink-secondary);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .bot-match-cta {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .photo-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .photo-mini-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink-secondary);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .grocery-item {
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .grocery-item.done {
+      opacity: 0.55;
+    }
+
+    .check-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid #D6D3D1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #FFFFFF;
+    }
+
+    .check-circle.checked {
+      background: var(--emerald);
+      border-color: var(--emerald);
+    }
+
+    .check-circle.checked-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .grocery-item-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .grocery-item.done .grocery-item-text {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .grocery-item-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* =========================================================================
+       EMPTY STATES
+       ========================================================================= */
+    .empty-card {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 44px 24px;
+      background: var(--bg-card);
+      border-radius: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .empty-emoji {
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+
+    .empty-card h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .empty-card p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ink-muted);
+    }
+
+    /* =========================================================================
+       FLOATING COUNTDOWN TIMER BAR
+       ========================================================================= */
+    .floating-timer {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(76px + var(--safe-bottom));
+      width: calc(100% - 32px);
+      max-width: 410px;
+      z-index: 35;
+      background: #181512;
+      color: #FFFFFF;
+      border-radius: 20px;
+      padding: 12px 14px;
+      box-shadow: 0 14px 32px rgba(24, 21, 18, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .timer-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .timer-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulseGlow 1.6s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .timer-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #A8A29E;
+    }
+
+    .timer-digits {
+      font-size: 21px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    .timer-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timer-btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .timer-close {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #D6D3D1;
+    }
+
+    /* =========================================================================
+       IOS BOTTOM TAB BAR
+       ========================================================================= */
+    .ios-tab-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: saturate(180%) blur(22px);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
+      border-top: 1px solid var(--border);
+      padding: 8px 6px max(10px, var(--safe-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #8E8983;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 4px;
+      flex: 1;
+      min-width: 0;
+      gap: 3px;
+      position: relative;
+      border-radius: 12px;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .tab-label {
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+    }
+
+    .tab-icon-wrap {
+      position: relative;
+      display: flex;
+    }
+
+    .tab-badge {
+      position: absolute;
+      top: -5px;
+      right: -10px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* =========================================================================
+       IOS BOTTOM SHEET MODALS (RECIPE DETAIL & ADD RECIPE)
+       ========================================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 21, 18, 0.54);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    .sheet-panel {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: var(--container-max);
+      height: 92dvh;
+      background: var(--bg-cream);
+      border-top-left-radius: 30px;
+      border-top-right-radius: 30px;
+      box-shadow: var(--shadow-sheet);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: sheetSlideUp 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    @keyframes sheetSlideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-header {
+      padding: 10px clamp(18px, 4vw, 24px) 12px;
+      background: rgba(250, 248, 245, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sheet-grabber {
+      width: 38px;
+      height: 5px;
+      border-radius: 999px;
+      background: #D6D3D1;
+      margin: 0 auto 10px;
+    }
+
+    .sheet-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-close-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(24, 21, 18, 0.08);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sheet-fav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: #A8A29E;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sheet-fav-btn.saved {
+      color: var(--accent);
+      border-color: rgba(217, 72, 43, 0.25);
+      background: var(--accent-soft);
+    }
+
+    .sheet-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px clamp(18px, 4vw, 24px) 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
     }
 
     *, *::before, *::after {
@@ -256,9 +1466,15 @@
     /* Compact 3-Line Filter Button & Popover Sheet */
     .filter-bar-row {
       display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .filter-actions-line {
+      display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 8px;
+      width: 100%;
     }
 
     .filter-menu-btn {
@@ -272,8 +1488,25 @@
       font-weight: 800;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
       box-shadow: 0 1px 3px rgba(28, 25, 23, 0.05);
+    }
+
+    .cook-guide-trigger {
+      flex: 1;
+      min-width: 0;
+      justify-content: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(217, 72, 43, 0.22);
+    }
+
+    .cook-guide-trigger span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .filter-menu-btn.filtered {
@@ -282,17 +1515,26 @@
       border-color: var(--ink);
     }
 
+    .active-filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
     .filter-active-chip {
+      flex: 1;
+      min-width: 0;
       font-size: 12px;
       font-weight: 700;
       color: var(--accent);
       background: var(--accent-soft);
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 210px;
     }
 
     .filter-menu-sheet {
@@ -1025,28 +2267,6 @@
       letter-spacing: -0.01em;
     }
 
-    .tab-btn {
-      border: none;
-      background: transparent;
-      color: #A8A29E;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 4px 16px;
-      gap: 4px;
-      position: relative;
-    }
-
-    .tab-btn.active {
-      color: var(--accent);
-    }
-
-    .tab-label {
-      font-size: 11px;
-      font-weight: 700;
-    }
-
     .tab-icon-wrap {
       position: relative;
       display: flex;
@@ -1246,35 +2466,6 @@
     .macro-pill {
       color: var(--ink);
       font-weight: 800;
-    }
-
-    .detail-kicker {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-    }
-
-    .detail-title {
-      margin: 3px 0 0;
-      font-size: 21px;
-      font-weight: 900;
-      line-height: 1.2;
-      color: var(--ink);
-    }
-
-    .detail-summary {
-      margin: 0;
-      font-size: 14px;
-      line-height: 1.5;
-      color: var(--ink-secondary);
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
     }
 
     .stat-box {
@@ -1551,7 +2742,7 @@
         <h1 id="headerTitle" class="header-title">Yallah der er mad!</h1>
 
         <div class="header-actions">
-          <button onclick="openAddRecipeModal()" class="ios-press add-recipe-btn" aria-label="Add Recipe">
+          <button type="button" onclick="openAddRecipeModal()" class="ios-press add-recipe-btn" aria-label="Add Recipe">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -1559,7 +2750,7 @@
             <span id="addRecipeBtnLabel">New</span>
           </button>
 
-          <button onclick="toggleAppLanguage()" id="langToggleBtn" class="ios-press lang-toggle-btn" aria-label="Switch language">
+          <button type="button" onclick="toggleAppLanguage()" id="langToggleBtn" class="ios-press lang-toggle-btn" aria-label="Switch language">
             🇩🇰 DA
           </button>
         </div>
@@ -1581,7 +2772,7 @@
             placeholder="Search beef, chicken, burgers, cheddar, eggs..."
             oninput="handleSearch(this.value)"
           />
-          <button id="clearSearchBtn" onclick="clearSearch()" class="clear-search-btn hidden" aria-label="Clear search">
+          <button type="button" id="clearSearchBtn" onclick="clearSearch()" class="clear-search-btn hidden" aria-label="Clear search">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.3 13.3c.39.39.39 1.02 0 1.41-.39.39-1.02.39-1.41 0L12 13.41l-2.89 2.89c-.39.39-1.02.39-1.41 0a.996.996 0 010-1.41L10.59 12 7.7 9.11a.996.996 0 111.41-1.41L12 10.59l2.89-2.89a.996.996 0 111.41 1.41L13.41 12l2.89 2.89z"/>
             </svg>
@@ -1589,8 +2780,8 @@
         </div>
 
         <div class="filter-bar-row">
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <button onclick="openFilterMenuModal()" id="filterMenuBtn" class="ios-press filter-menu-btn" aria-label="Open filters">
+          <div class="filter-actions-line">
+            <button type="button" onclick="openFilterMenuModal()" id="filterMenuBtn" class="ios-press filter-menu-btn" aria-label="Open filters">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
                 <line x1="3" y1="6" x2="21" y2="6"></line>
                 <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -1599,14 +2790,14 @@
               <span id="filterMenuBtnLabel">Filters</span>
             </button>
 
-            <button onclick="openCookGuideModal()" id="cookGuideBtn" class="ios-press filter-menu-btn" style="background: var(--accent-soft); color: var(--accent); border-color: rgba(217, 72, 43, 0.22);" aria-label="How do I cook it">
+            <button type="button" onclick="openCookGuideModal()" id="cookGuideBtn" class="ios-press filter-menu-btn cook-guide-trigger" aria-label="How do I cook it">
               <span>🔥</span>
               <span id="cookGuideBtnLabel">How do i cook it?</span>
             </button>
           </div>
-          <div id="activeFilterChipWrap" class="hidden" style="display:flex; align-items:center; gap:5px; max-width:100%;">
+          <div id="activeFilterChipWrap" class="active-filter-row hidden">
             <span id="activeFilterSummary" class="filter-active-chip"></span>
-            <button onclick="resetAllFilters()" id="quickClearFiltersBtn" class="ios-press" style="height:26px; padding:0 9px; border-radius:999px; border:none; background:var(--ink); color:#FFFFFF; font-size:11px; font-weight:800; flex-shrink:0;" aria-label="Clear filters">✕ Clear</button>
+            <button type="button" onclick="resetAllFilters()" id="quickClearFiltersBtn" class="ios-press" style="height:26px; padding:0 10px; border-radius:999px; border:none; background:var(--ink); color:#FFFFFF; font-size:11px; font-weight:800; flex-shrink:0;" aria-label="Clear filters">✕ Clear</button>
           </div>
         </div>
 
@@ -1624,8 +2815,8 @@
         <div class="sheet-top-bar">
           <strong id="filterModalTitle" style="font-size: 18px; font-weight: 900;">Filter Recipes</strong>
           <div style="display:flex; align-items:center; gap:8px;">
-            <button onclick="resetAllFilters()" id="filterResetBtn" class="ios-press btn-subtle">Reset</button>
-            <button onclick="closeFilterMenuModal()" id="filterDoneBtn" class="ios-press sheet-close-btn">Done</button>
+            <button type="button" onclick="resetAllFilters()" id="filterResetBtn" class="ios-press btn-subtle">Reset</button>
+            <button type="button" onclick="closeFilterMenuModal()" id="filterDoneBtn" class="ios-press sheet-close-btn">Done</button>
           </div>
         </div>
 
@@ -1640,7 +2831,7 @@
         </div>
         <div id="filterIngredientGrid" class="filter-ingredient-grid no-scrollbar"></div>
 
-        <button onclick="closeFilterMenuModal()" id="filterApplyBtn" class="ios-press filter-apply-btn">Show Matching Recipes</button>
+        <button type="button" onclick="closeFilterMenuModal()" id="filterApplyBtn" class="ios-press filter-apply-btn">Show Matching Recipes</button>
       </div>
     </div>
 
@@ -1656,7 +2847,7 @@
             <div id="cookGuideKicker" style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent);">Kitchen Cheat Sheet</div>
             <strong id="cookGuideModalTitle" style="font-size: 18px; font-weight: 900;">How do i cook it?</strong>
           </div>
-          <button onclick="closeCookGuideModal()" id="cookGuideCloseBtn" class="ios-press sheet-close-btn">Close</button>
+          <button type="button" onclick="closeCookGuideModal()" id="cookGuideCloseBtn" class="ios-press sheet-close-btn">Close</button>
         </div>
 
         <div id="cookGuideFoodLabel" class="filter-section-label">
@@ -1688,7 +2879,7 @@
             <h2 id="welcomeModalTitle" style="margin:3px 0 0; font-size:20px; font-weight:900; line-height:1.2; color:var(--ink);">Craving anything specific?</h2>
             <p id="welcomeModalSub" style="margin:4px 0 0; font-size:13px; color:var(--ink-secondary);">Pick ingredients you want to cook with, or jump straight into all recipes.</p>
           </div>
-          <button onclick="closeWelcomeCravingModal(true)" id="welcomeCloseXBtn" class="ios-press sheet-close-btn" aria-label="Close">✕</button>
+          <button type="button" onclick="closeWelcomeCravingModal(true)" id="welcomeCloseXBtn" class="ios-press sheet-close-btn" aria-label="Close">✕</button>
         </div>
 
         <div id="welcomeIngHeader" class="filter-section-label">
@@ -1698,8 +2889,8 @@
         <div id="welcomeIngredientGrid" class="filter-ingredient-grid no-scrollbar" style="max-height: 220px;"></div>
 
         <div style="display:flex; flex-direction:column; gap:8px; margin-top:16px;">
-          <button onclick="applyWelcomeSelection()" id="welcomeShowBtn" class="ios-press submit-primary-btn" style="height:46px; font-size:14.5px;">Show Matching Recipes</button>
-          <button onclick="closeWelcomeCravingModal(true)" id="welcomeBrowseAllBtn" class="ios-press btn-subtle" style="width:100%; height:44px; border-radius:14px; font-size:13.5px;">No thanks, browse all recipes</button>
+          <button type="button" onclick="applyWelcomeSelection()" id="welcomeShowBtn" class="ios-press submit-primary-btn" style="height:46px; font-size:14.5px;">Show Matching Recipes</button>
+          <button type="button" onclick="closeWelcomeCravingModal(true)" id="welcomeBrowseAllBtn" class="ios-press btn-subtle" style="width:100%; height:44px; border-radius:14px; font-size:13.5px;">No thanks, browse all recipes</button>
         </div>
       </div>
     </div>
@@ -1713,14 +2904,14 @@
         <div class="sheet-header">
           <div class="sheet-grabber"></div>
           <div class="sheet-top-bar">
-            <button onclick="closeRecipeModal()" class="ios-press sheet-close-btn">
+            <button type="button" onclick="closeRecipeModal()" class="ios-press sheet-close-btn">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
               <span id="closeRecipeModalLabel">Close</span>
             </button>
 
-            <button id="modalFavBtn" onclick="toggleModalFavorite()" class="ios-press sheet-fav-btn" aria-label="Save Recipe">
+            <button type="button" id="modalFavBtn" onclick="toggleModalFavorite()" class="ios-press sheet-fav-btn" aria-label="Save Recipe">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
               </svg>
@@ -1742,7 +2933,7 @@
           <div class="sheet-grabber"></div>
           <div class="sheet-top-bar">
             <strong id="addModalTitle" style="font-size: 18px; font-weight: 900;">Add New Recipe</strong>
-            <button onclick="closeAddRecipeModal()" class="ios-press sheet-close-btn">
+            <button type="button" onclick="closeAddRecipeModal()" class="ios-press sheet-close-btn">
               <span id="addModalCancelLabel">Cancel</span>
             </button>
           </div>
@@ -1767,7 +2958,7 @@
             </div>
             <div class="form-group">
               <label id="lblNewCookTime" class="form-label" for="newCookTime">Cook Time (mins)</label>
-              <input id="newCookTime" type="number" min="5" max="240" value="25" required class="form-input" />
+              <input id="newCookTime" type="number" min="1" max="240" value="25" required class="form-input" />
             </div>
           </div>
 
@@ -1778,14 +2969,14 @@
             </div>
             <div class="form-group">
               <label id="lblNewCalories" class="form-label" for="newCalories">Calories / Serving</label>
-              <input id="newCalories" type="number" min="100" max="2000" value="560" required class="form-input" />
+              <input id="newCalories" type="number" min="100" max="2500" value="560" required class="form-input" />
             </div>
           </div>
 
           <div class="form-row-2">
             <div class="form-group">
               <label id="lblNewProtein" class="form-label" for="newProtein">Protein / Serving (g)</label>
-              <input id="newProtein" type="number" min="5" max="200" value="42" class="form-input" />
+              <input id="newProtein" type="number" min="5" max="250" value="42" class="form-input" />
             </div>
             <div class="form-group">
               <label id="lblNewImageUrl" class="form-label" for="newImageUrl">Photo URL (Optional)</label>
@@ -1821,7 +3012,7 @@
               <div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent);">Developer & QA Console</div>
               <strong id="adminModalTitle" style="font-size: 18px; font-weight: 900;">🛠️ Admin Mode — App Test Suite</strong>
             </div>
-            <button onclick="closeAdminModeModal()" class="ios-press sheet-close-btn">Close</button>
+            <button type="button" onclick="closeAdminModeModal()" class="ios-press sheet-close-btn">Close</button>
           </div>
         </div>
 
@@ -1831,7 +3022,7 @@
 
     <!-- ===================================================================
          IOS TOAST NOTIFICATION
-         =================================================================== -->
+         ========================================================================= -->
     <div id="iosToast" class="ios-toast" role="status">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="#34D399">
         <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
@@ -1856,8 +3047,8 @@
             <p id="shoppingSubtitle">0 items remaining</p>
           </div>
           <div class="grocery-actions">
-            <button onclick="clearCheckedShopping()" id="clearDoneBtn" class="ios-press btn-subtle">Clear Done</button>
-            <button onclick="clearAllShopping()" id="clearAllShoppingBtn" class="ios-press btn-danger-soft">Reset</button>
+            <button type="button" onclick="clearCheckedShopping()" id="clearDoneBtn" class="ios-press btn-subtle">Clear Done</button>
+            <button type="button" onclick="clearAllShopping()" id="clearAllShoppingBtn" class="ios-press btn-danger-soft">Reset</button>
           </div>
         </div>
 
@@ -1888,15 +3079,15 @@
         </div>
       </div>
       <div class="timer-controls">
-        <button onclick="toggleTimerPause()" id="timerToggleBtn" class="ios-press timer-btn">Pause</button>
-        <button onclick="resetTimer()" class="ios-press timer-btn">↺</button>
-        <button onclick="stopTimer()" class="ios-press timer-btn timer-close" aria-label="Stop Timer">✕</button>
+        <button type="button" onclick="toggleTimerPause()" id="timerToggleBtn" class="ios-press timer-btn">Pause</button>
+        <button type="button" onclick="resetTimer()" class="ios-press timer-btn">↺</button>
+        <button type="button" onclick="stopTimer()" class="ios-press timer-btn timer-close" aria-label="Stop Timer">✕</button>
       </div>
     </div>
 
     <!-- iOS Bottom Navigation Tab Bar -->
     <nav class="ios-tab-bar" aria-label="Main Navigation">
-      <button onclick="switchTab('recipes')" id="tab-recipes" class="ios-press tab-btn active">
+      <button type="button" onclick="switchTab('recipes')" id="tab-recipes" class="ios-press tab-btn active">
         <span class="tab-icon-wrap">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <path d="M3 11h18"></path>
@@ -1907,7 +3098,7 @@
         <span id="tabLabelRecipes" class="tab-label">Recipes</span>
       </button>
 
-      <button onclick="switchTab('groceries')" id="tab-groceries" class="ios-press tab-btn">
+      <button type="button" onclick="switchTab('groceries')" id="tab-groceries" class="ios-press tab-btn">
         <span class="tab-icon-wrap">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
@@ -1918,7 +3109,7 @@
         <span id="tabLabelGroceries" class="tab-label">Groceries</span>
       </button>
 
-      <button onclick="switchTab('saved')" id="tab-saved" class="ios-press tab-btn">
+      <button type="button" onclick="switchTab('saved')" id="tab-saved" class="ios-press tab-btn">
         <span class="tab-icon-wrap">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
@@ -1927,7 +3118,7 @@
         <span id="tabLabelSaved" class="tab-label">Saved</span>
       </button>
 
-      <button onclick="switchTab('bot')" id="tab-bot" class="ios-press tab-btn">
+      <button type="button" onclick="switchTab('bot')" id="tab-bot" class="ios-press tab-btn">
         <span class="tab-icon-wrap">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <rect x="4" y="6" width="16" height="12" rx="4"></rect>
@@ -1958,16 +3149,51 @@
     const PHOTO_CACHE_KEY = "yallah_photo_cache_v2";
     let photoCache = loadJSON(PHOTO_CACHE_KEY, {});
 
+    function generateFoodArtworkDataUrl(recipe) {
+      const key = (recipe && recipe.id) || "default_food";
+      if (GENERATED_FOOD_IMAGES[key]) return GENERATED_FOOD_IMAGES[key];
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 240;
+      canvas.height = 240;
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 240, 240);
+      grad.addColorStop(0, "#FEF3C7");
+      grad.addColorStop(1, "#FFEDD5");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 240, 240);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.arc(120, 120, 76, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#E7E5E4";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      const cleanEmoji = ((recipe && recipe.emoji) || "🍽️").trim();
+      ctx.font = "72px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(cleanEmoji, 120, 124);
+
+      const url = canvas.toDataURL("image/png");
+      GENERATED_FOOD_IMAGES[key] = url;
+      return url;
+    }
+
     const DISH_KEYWORD_PHOTOS = [
       {
-        keys: ["shawarma", "wrap", "burrito", "quesadilla", "taco"],
+        keys: ["shawarma", "wrap", "burrito", "quesadilla", "taco", "crunchwrap", "pita"],
         urls: [
           "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=900&q=80",
           "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=900&q=80"
         ]
       },
       {
-        keys: ["skewer", "kebab", "satay"],
+        keys: ["skewer", "kebab", "satay", "souvlaki", "kofta"],
         urls: [
           "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80",
           "https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=900&q=80"
@@ -1981,14 +3207,14 @@
         ]
       },
       {
-        keys: ["mac and cheese", "mac & cheese", "macaroni"],
+        keys: ["mac and cheese", "mac & cheese", "macaroni", "mac"],
         urls: [
           "https://images.unsplash.com/photo-1543339494-b4cd4f7ba686?auto=format&fit=crop&w=900&q=80",
           "https://images.unsplash.com/photo-1612874742237-6526221588e3?auto=format&fit=crop&w=900&q=80"
         ]
       },
       {
-        keys: ["meatball", "marinara"],
+        keys: ["meatball", "meatloaf", "marinara"],
         urls: [
           "https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=900&q=80",
           "https://images.unsplash.com/photo-1515516969-d4008cc6241a?auto=format&fit=crop&w=900&q=80"
@@ -2002,14 +3228,14 @@
         ]
       },
       {
-        keys: ["sandwich", "melt", "toast", "croissant", "sub"],
+        keys: ["sandwich", "melt", "toast", "croissant", "bagel", "sub", "panini", "toastie", "muffin", "roll"],
         urls: [
           "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=80",
           "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=900&q=80"
         ]
       },
       {
-        keys: ["steak", "ribeye", "sirloin"],
+        keys: ["steak", "ribeye", "sirloin", "flank", "lasagna", "bolognese", "stroganoff"],
         urls: [
           "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80",
           "https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=900&q=80"
@@ -2023,21 +3249,35 @@
         ]
       },
       {
-        keys: ["pasta", "spaghetti", "penne", "rigatoni", "linguine", "lasagna", "carbonara", "bolognese"],
+        keys: ["salmon", "cod", "tuna", "fish"],
+        urls: [
+          "https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=900&q=80",
+          "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80"
+        ]
+      },
+      {
+        keys: ["pasta", "spaghetti", "penne", "rigatoni", "linguine", "fettuccine", "tagliatelle", "carbonara", "alfredo", "cacio e pepe", "tortellini", "farfalle", "ziti", "gnocchi", "shells"],
         urls: [
           "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=900&q=80",
           "https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=900&q=80"
         ]
       },
       {
-        keys: ["egg", "bacon", "scramble"],
+        keys: ["egg", "bacon", "scramble", "omelette", "pancake", "breakfast"],
         urls: [
           "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=900&q=80",
           "https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format&fit=crop&w=900&q=80"
         ]
       },
       {
-        keys: ["chicken"],
+        keys: ["rice", "oats", "shake", "yogurt", "granola", "potato", "fries", "nachos", "beans"],
+        urls: [
+          "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80",
+          "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=900&q=80"
+        ]
+      },
+      {
+        keys: ["chicken", "wings", "nugget"],
         urls: [
           "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=900&q=80",
           "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=900&q=80"
@@ -2063,8 +3303,8 @@
         "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80"
       ],
       "Burgers & Wraps": [
-        "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=900&q=80",
-        "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=80"
+        "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=900&q=80"
       ],
       "Weight Gain": [
         "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80",
@@ -2073,196 +3313,47 @@
       "Muscle Gain": [
         "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=900&q=80",
         "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80"
+      ],
+      Lazy: [
+        "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=900&q=80"
+      ],
+      "No Veggies": [
+        "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80"
       ]
     };
 
+    function getDishMatchedPhotos(recipe) {
+      const titleLower = (recipe.title || "").toLowerCase();
+      for (const entry of DISH_KEYWORD_PHOTOS) {
+        if (entry.keys.some(k => new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(titleLower))) {
+          return [...entry.urls];
+        }
+      }
+      return [];
+    }
+
     function getCandidatePhotosForRecipe(recipe) {
       const list = [];
+      const dishPhotos = getDishMatchedPhotos(recipe);
+      dishPhotos.forEach(u => {
+        if (u && !list.includes(u)) list.push(u);
+      });
       if (recipe.imageUrl && /^https?:\/\//i.test(recipe.imageUrl.trim())) {
-        list.push(recipe.imageUrl.trim());
+        const cleanUrl = recipe.imageUrl.trim();
+        if (!list.includes(cleanUrl)) list.push(cleanUrl);
       }
       if (Array.isArray(recipe.photoFallbacks)) {
         recipe.photoFallbacks.forEach(u => {
           if (u && !list.includes(u)) list.push(u);
         });
       }
-      const titleLower = (recipe.title || "").toLowerCase();
-      for (const entry of DISH_KEYWORD_PHOTOS) {
-        if (entry.keys.some(k => titleLower.includes(k))) {
-          entry.urls.forEach(u => {
-            if (!list.includes(u)) list.push(u);
-          });
-          break;
-        }
-      }
-      if (list.length === 0) {
-        const pool = REAL_FOOD_PHOTO_POOL[recipe.category] || REAL_FOOD_PHOTO_POOL.Quick;
-        pool.forEach(u => {
-          if (!list.includes(u)) list.push(u);
-        });
-      }
+      const pool = REAL_FOOD_PHOTO_POOL[recipe.category] || REAL_FOOD_PHOTO_POOL.Quick;
+      pool.forEach(u => {
+        if (!list.includes(u)) list.push(u);
+      });
       return list;
-    }
-
-    function generateFoodArtworkDataUrl(recipe) {
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = 400;
-        canvas.height = 400;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return "";
-
-        const palettes = {
-          "tone-chili": ["#3B1210", "#7F1D1D", "#F97316"],
-          "tone-amber": ["#3B220B", "#9A3412", "#FBBF24"],
-          "tone-gold":  ["#362908", "#A16207", "#FDE047"],
-          "tone-earth": ["#27221E", "#574334", "#F59E0B"],
-          "tone-rose":  ["#3B111C", "#881337", "#FB7185"]
-        };
-        const [bgDark, bgMid, glowColor] = palettes[recipe.tone] || palettes["tone-amber"];
-
-        // Warm overhead studio lighting gradient
-        const bgGrad = ctx.createRadialGradient(200, 145, 24, 200, 200, 250);
-        bgGrad.addColorStop(0, bgMid);
-        bgGrad.addColorStop(0.65, bgDark);
-        bgGrad.addColorStop(1, "#120E0C");
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, 400, 400);
-
-        // Subtle photographic grain / vignette highlights
-        ctx.save();
-        ctx.globalAlpha = 0.16;
-        const glowGrad = ctx.createRadialGradient(210, 165, 10, 210, 195, 165);
-        glowGrad.addColorStop(0, glowColor);
-        glowGrad.addColorStop(1, "transparent");
-        ctx.fillStyle = glowGrad;
-        ctx.beginPath();
-        ctx.arc(200, 200, 175, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // Ceramic / cast-iron plate base
-        ctx.save();
-        ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
-        ctx.shadowBlur = 24;
-        ctx.shadowOffsetY = 12;
-        ctx.fillStyle = "#F5F2EB";
-        ctx.beginPath();
-        ctx.arc(200, 208, 134, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = "#D6CFC2";
-        ctx.lineWidth = 6;
-        ctx.stroke();
-
-        ctx.fillStyle = "#FAF8F4";
-        ctx.beginPath();
-        ctx.arc(200, 208, 106, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // Dish-specific layered culinary elements
-        const cat = recipe.category || "Beef";
-        if (cat === "Pasta") {
-          // Creamy / saucy pasta swirls
-          for (let i = 0; i < 9; i++) {
-            const angle = (i / 9) * Math.PI * 2;
-            const px = 200 + Math.cos(angle) * 44;
-            const py = 208 + Math.sin(angle) * 40;
-            ctx.save();
-            ctx.translate(px, py);
-            ctx.rotate(angle + 0.5);
-            ctx.fillStyle = i % 2 === 0 ? "#FACC15" : "#F59E0B";
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 28, 11, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = "#CA8A04";
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            ctx.restore();
-          }
-        } else if (cat === "Burgers & Wraps") {
-          // Golden toasted bun / wrap & savory filling
-          ctx.fillStyle = "#D97706";
-          ctx.beginPath();
-          ctx.roundRect(114, 152, 172, 110, 44);
-          ctx.fill();
-
-          ctx.fillStyle = "#7C2D12";
-          ctx.beginPath();
-          ctx.roundRect(122, 192, 156, 30, 14);
-          ctx.fill();
-
-          ctx.fillStyle = "#FACC15";
-          ctx.beginPath();
-          ctx.roundRect(126, 182, 148, 13, 6);
-          ctx.fill();
-        } else if (cat === "Chicken") {
-          // Golden seared cuts & herbs
-          const spots = [
-            [-36, -24], [32, -28], [-42, 26], [28, 24], [0, -4]
-          ];
-          spots.forEach(([dx, dy], idx) => {
-            ctx.save();
-            ctx.translate(200 + dx, 208 + dy);
-            ctx.rotate(idx * 0.45);
-            ctx.fillStyle = idx % 2 === 0 ? "#EA580C" : "#D97706";
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 26, 17, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          });
-        } else {
-          // Rich seared beef / hearty platter
-          const cuts = [
-            [-32, -20, 0.3], [34, -16, -0.35], [-24, 28, -0.2], [28, 26, 0.25]
-          ];
-          cuts.forEach(([dx, dy, rot]) => {
-            ctx.save();
-            ctx.translate(200 + dx, 208 + dy);
-            ctx.rotate(rot);
-            ctx.fillStyle = "#7F1D1D";
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 32, 19, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = "#B91C1C";
-            ctx.lineWidth = 3;
-            ctx.stroke();
-            ctx.restore();
-          });
-        }
-
-        // Garnish herbs & glossy highlight
-        const herbCoords = [
-          [165, 175], [236, 178], [172, 242], [232, 240], [200, 162], [202, 254]
-        ];
-        herbCoords.forEach(([hx, hy], idx) => {
-          ctx.save();
-          ctx.translate(hx, hy);
-          ctx.rotate(idx * 0.8);
-          ctx.fillStyle = "#16A34A";
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 8, 4, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        });
-
-        // Center focal emblem for crisp dish recognition
-        ctx.save();
-        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
-        ctx.beginPath();
-        ctx.arc(200, 208, 44, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.font = "44px -apple-system, BlinkMacSystemFont, 'Apple Color Emoji', sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(recipe.emoji || "🍖", 200, 211);
-        ctx.restore();
-
-        return canvas.toDataURL("image/png");
-      } catch (err) {
-        return "";
-      }
     }
 
     function getRecipeImageSrc(recipe) {
@@ -2271,10 +3362,7 @@
       if (candidates.length > 0) {
         return candidates[offset % candidates.length];
       }
-      if (!GENERATED_FOOD_IMAGES[recipe.id]) {
-        GENERATED_FOOD_IMAGES[recipe.id] = generateFoodArtworkDataUrl(recipe);
-      }
-      return GENERATED_FOOD_IMAGES[recipe.id];
+      return "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80";
     }
 
     function cycleRecipePhoto(recipeId) {
@@ -2282,7 +3370,7 @@
       if (!recipe) return;
       const candidates = getCandidatePhotosForRecipe(recipe);
       if (candidates.length <= 1) {
-        showToast("No alternate photo for this dish");
+        showToast(state.lang === "da" ? "Intet andet billede til denne ret" : "No alternate photo for this dish");
         return;
       }
       const currentIdx = photoCache[recipeId]?.index || 0;
@@ -2296,7 +3384,7 @@
       if (state.activeRecipeId === recipeId) {
         renderRecipeModalContent();
       }
-      showToast("Switched dish photo");
+      showToast(state.lang === "da" ? "Skiftede retbillede" : "Switched dish photo");
     }
 
     function handleRecipeImgError(imgEl, recipeId) {
@@ -2314,9 +3402,10 @@
             imgEl.src = candidates[nextIdx];
             return;
           }
-          const fallback = generateFoodArtworkDataUrl(recipe);
-          if (fallback && imgEl.src !== fallback) {
-            imgEl.src = fallback;
+          const fallbackPool = REAL_FOOD_PHOTO_POOL[recipe.category] || REAL_FOOD_PHOTO_POOL.Quick;
+          const backupUrl = fallbackPool[0];
+          if (backupUrl && imgEl.src !== backupUrl) {
+            imgEl.src = backupUrl;
             return;
           }
         }
@@ -2325,7 +3414,7 @@
       }
       const parent = imgEl.parentElement;
       if (parent) {
-        const emoji = (state.recipes.find(r => r.id === recipeId)?.emoji) || "🍖";
+        const emoji = ((state.recipes.find(r => r.id === recipeId)?.emoji) || "🍖").trim();
         parent.innerHTML = `<span>${escapeHtml(emoji)}</span>`;
       }
     }
@@ -3164,7 +4253,7 @@
         protein: 40,
         carbs: 36,
         fat: 30,
-        emoji: " skillet",
+        emoji: "🥘",
         tone: "tone-chili",
         summary: "One-pan weeknight staple with seasoned ground beef, pre-cooked rice or microwave rice pouch, tomato sauce, and melted cheddar.",
         ingredients: [
@@ -3757,7 +4846,17 @@
         resume: "Resume",
         timerDone: "DONE!",
         noSavedTitle: "No Saved Recipes Yet",
-        noSavedDesc: "Tap the heart icon on any recipe card to save your favorites for quick access."
+        noSavedDesc: "Tap the heart icon on any recipe card to save your favorites for quick access.",
+        removedFromSaved: "Removed from Saved",
+        savedToFavorites: "Saved to Favorites",
+        addedToGroceries: "Added to Groceries",
+        alreadyInGroceries: "Already in Groceries",
+        clearedDoneItems: "Cleared completed items",
+        groceryListReset: "Grocery list reset",
+        photoUpdated: "Dish photo updated",
+        invalidPhotoUrl: "Please use a valid http(s) photo URL",
+        recipeAdded: "Recipe added!",
+        filtersCleared: "Filters & search cleared"
       },
       da: {
         addRecipe: "Ny",
@@ -3814,7 +4913,17 @@
         resume: "Fortsæt",
         timerDone: "FÆRDIG!",
         noSavedTitle: "Ingen gemte opskrifter endnu",
-        noSavedDesc: "Tryk på hjertet på en opskrift for at gemme dine favoritter."
+        noSavedDesc: "Tryk på hjertet på en opskrift for at gemme dine favoritter.",
+        removedFromSaved: "Fjernet fra gemte",
+        savedToFavorites: "Gemt i favoritter",
+        addedToGroceries: "Tilføjet til indkøb",
+        alreadyInGroceries: "Allerede på indkøbslisten",
+        clearedDoneItems: "Færdige varer ryddet",
+        groceryListReset: "Indkøbsliste nulstillet",
+        photoUpdated: "Retbillede opdateret",
+        invalidPhotoUrl: "Indtast venligst en gyldig http(s)-billed-URL",
+        recipeAdded: "Opskrift tilføjet!",
+        filtersCleared: "Filtre og søgning nulstillet"
       }
     };
 
@@ -3862,7 +4971,6 @@
     }
 
     const DA_WORD_MAP = [
-      // Multi-word culinary & recipe phrases (longest/most specific first)
       [/\b3-Ingredient\b/gi, "3-ingrediens"],
       [/\b4-Ingredient\b/gi, "4-ingrediens"],
       [/\bNo-Veggie\b/gi, "Uden grøntsager:"],
@@ -4104,7 +5212,6 @@
       [/\bCracked black pepper\b/gi, "Friskkværnet sort peber"],
       [/\bBlack pepper\b/gi, "Sort peber"],
       [/\bSalt & pepper\b/gi, "Salt & peber"],
-      // Cooking instruction verbs & phrases
       [/\bPreheat oven to\b/gi, "Forvarm ovnen til"],
       [/\bHeat olive oil in a deep 12-inch skillet over medium-high heat\./gi, "Varm olivenolie op i en dyb pande ved middel-høj varme."],
       [/\bHeat a grill pan or heavy skillet over medium-high heat\./gi, "Varm en grillpande eller tung stegepande op ved middel-høj varme."],
@@ -4121,7 +5228,6 @@
       [/\buntil richly browned and cooked through, then add\b/gi, "indtil det er gyldent og gennemstegt, og tilsæt derefter"],
       [/\bFinish with\b/gi, "Afslut med"],
       [/\btossing or simmering until glossy, hot, and well combined before serving\./gi, "og vend eller lad det simre, indtil retten er blank, rygende varm og godt blandet før servering."],
-      // Common descriptions & timer labels
       [/\bCook Main & Side\b/gi, "Steg hovedingrediens"],
       [/\bFinish & Simmer\b/gi, "Afslut & simr"],
       [/\bSauté Onions\b/gi, "Svits løg"],
@@ -4504,6 +5610,7 @@
           const isActive = cat === "All" ? activeCats.length === 0 : activeCats.includes(cat);
           return `
             <button
+              type="button"
               onclick="selectCategory('${escapeJs(cat)}')"
               class="ios-press pill-btn ${isActive ? "active" : ""}">
               ${escapeHtml(trCategory(cat))}
@@ -4540,6 +5647,7 @@
           const active = cat === "All" ? activeCats.length === 0 : activeCats.includes(cat);
           return `
             <button
+              type="button"
               onclick="toggleCategoryFilter('${escapeJs(cat)}');"
               class="ios-press filter-option-btn ${active ? "active" : ""}">
               <span>${escapeHtml(trCategory(cat))}</span>
@@ -4762,6 +5870,74 @@
         ]
       },
       {
+        id: "lamb",
+        emoji: "🐑",
+        en: "Lamb Chops / Rack",
+        da: "Lammekoteletter",
+        modes: [
+          {
+            id: "lamb-med-rare",
+            en: "Medium Rare (Classic)",
+            da: "Rosa / Medium Rare",
+            temp: "57°C / 135°F",
+            timeLabel: "3–4 min / side",
+            timerMins: 4,
+            color: "#E11D48",
+            enDesc: "Sear fat cap first for 2 mins until golden, then sear meat 3–4 mins per side with garlic, rosemary & butter. Rest 5 mins.",
+            daDesc: "Brun fedtkanten først i 2 min., og steg derefter kødet 3–4 min. pr. side med hvidløg, rosmarin og smør. Lad hvile 5 min."
+          },
+          {
+            id: "lamb-medium",
+            en: "Medium",
+            da: "Medium",
+            temp: "63°C / 145°F",
+            timeLabel: "4–5 min / side",
+            timerMins: 5,
+            color: "#EA580C",
+            enDesc: "Cook 4–5 mins per side over medium-high heat for a warm light-pink center and tender bite. Rest 5 mins.",
+            daDesc: "Steg 4–5 min. pr. side ved middel-høj varme for en varm let-rosa midte og mør tekstur. Lad hvile 5 min."
+          }
+        ]
+      },
+      {
+        id: "duck",
+        emoji: "🦆",
+        en: "Duck Breast",
+        da: "Andebryst",
+        modes: [
+          {
+            id: "duck-crispy-skin",
+            en: "Crispy Skin & Rosé",
+            da: "Sprødt skind & rosa midte",
+            temp: "58°C / 136°F",
+            timeLabel: "8–10 min skin + 3 min",
+            timerMins: 9,
+            color: "#B45309",
+            enDesc: "Score skin in a crosshatch (don't cut meat). Start SKIN-SIDE DOWN in a COLD skillet on medium-low for 8–10 mins pouring off fat, flip & sear 3 mins.",
+            daDesc: "Rids skindet i tern (uden at skære ned i kødet). Start med SKINDET NEDAD på en KOLD pande ved svag/middel varme i 8–10 min. mens fedt hældes fra, vend og steg 3 min."
+          }
+        ]
+      },
+      {
+        id: "meatballs",
+        emoji: "🧆",
+        en: "Meatballs / Meatloaf",
+        da: "Kødboller / Forloren hare",
+        modes: [
+          {
+            id: "pan-oven-meatballs",
+            en: "Pan-Seared & Baked",
+            da: "Brunet & bagt i ovn",
+            temp: "74°C / 165°F",
+            timeLabel: "12–15 min @ 200°C",
+            timerMins: 14,
+            color: "#D97706",
+            enDesc: "Brown meatballs in butter/oil for 4–5 mins, then finish in oven at 200°C (400°F) or simmer in sauce for 10 mins until cooked through.",
+            daDesc: "Brun kødbollerne i smør/olie i 4–5 min., og bag færdig i ovnen ved 200°C eller lad simre i sauce i 10 min., til de er gennemstegte."
+          }
+        ]
+      },
+      {
         id: "pork",
         emoji: "🥓",
         en: "Pork Chops / Tenderloin",
@@ -4908,14 +6084,55 @@
             color: "#EA580C",
             enDesc: "Melt butter over medium heat, crack in eggs, and cook 2.5–3 mins until whites are crisp-edged and yolks stay runny.",
             daDesc: "Smelt smør ved middel varme, slå æggene ud, og steg 2,5–3 min. til hviden er sprød i kanten og blommen er flydende."
+          },
+          {
+            id: "soft-scramble",
+            en: "Creamy Soft Scramble",
+            da: "Cremet røræg",
+            temp: "Low Heat Curds",
+            timeLabel: "4–5 min",
+            timerMins: 5,
+            color: "#FBBF24",
+            enDesc: "Whisk eggs with a pinch of salt, stir gently over LOW heat with butter for 4–5 mins, and take off heat while still glossy and creamy.",
+            daDesc: "Pisk æggene med lidt salt, rør blidt ved SVAG varme med smør i 4–5 min., og tag af varmen mens de stadig er blanke og cremede."
+          }
+        ]
+      },
+      {
+        id: "potatoes",
+        emoji: "🥔",
+        en: "Potatoes & Fries",
+        da: "Kartofler & Pommes",
+        modes: [
+          {
+            id: "crispy-roast",
+            en: "Crispy Roast Potatoes",
+            da: "Sprøde ovnkartofler",
+            temp: "215°C / 425°F",
+            timeLabel: "30–35 min",
+            timerMins: 32,
+            color: "#D97706",
+            enDesc: "Par-boil chunks 6 mins, drain & rough up edges, toss with oil, salt & garlic, and roast at 215°C (425°F) for 30–35 mins until golden.",
+            daDesc: "Forkog kartoffelstykker 6 min., hæld vand fra og ryst gryden let, vend med olie, salt & hvidløg, og bag ved 215°C i 30–35 min. til de er sprøde."
+          },
+          {
+            id: "airfryer-fries",
+            en: "Crispy Fries (Air Fryer)",
+            da: "Sprøde pommes (Airfryer)",
+            temp: "200°C / 400°F",
+            timeLabel: "14–18 min",
+            timerMins: 16,
+            color: "#EA580C",
+            enDesc: "Toss cut potatoes or frozen fries with 1 tbsp oil & salt; air-fry at 200°C (400°F) for 14–18 mins, shaking basket every 5 mins.",
+            daDesc: "Vend skårne kartofler eller frosne pommes med 1 spsk olie og salt; steg i airfryer ved 200°C i 14–18 min. og ryst kurven hvert 5. minut."
           }
         ]
       },
       {
         id: "pasta-rice",
         emoji: "🍝",
-        en: "Pasta & Rice",
-        da: "Pasta & Ris",
+        en: "Pasta, Noodles & Rice",
+        da: "Pasta, Nudler & Ris",
         modes: [
           {
             id: "pasta-aldente",
@@ -4927,6 +6144,17 @@
             color: "#D97706",
             enDesc: "Boil in generously salted water for 1–2 mins less than package time, saving ½ cup starchy pasta water to emulsify your sauce.",
             daDesc: "Kog i rigeligt saltet vand i 1–2 min. kortere end posens anvisning, og gem 1 dl kogevand til at gøre saucen cremet."
+          },
+          {
+            id: "noodles-quick",
+            en: "Udon / Egg Noodles",
+            da: "Udon- / Æggenudler",
+            temp: "Hot Skillet / Brief Boil",
+            timeLabel: "3–5 min",
+            timerMins: 4,
+            color: "#F97316",
+            enDesc: "Boil or loosen noodles in hot water/broth for just 3–4 mins so they don't get mushy, then toss straight into your hot pan sauce.",
+            daDesc: "Kog eller løsn nudlerne i varmt vand/bouillon i kun 3–4 min., så de ikke bliver bløde, og vend dem straks i den varme pandesauce."
           },
           {
             id: "jasmine-rice",
@@ -5087,13 +6315,11 @@
       const activeIngs = Array.isArray(state.selectedIngredients) ? state.selectedIngredients : [];
 
       let list = state.recipes.filter(r => {
-        // Combine selected category filters (recipe must satisfy each selected category filter)
         if (activeCats.length > 0) {
           const matchesAllCats = activeCats.every(cat => recipeMatchesSingleCategory(r, cat));
           if (!matchesAllCats) return false;
         }
 
-        // Combine selected ingredients (recipe must contain every selected ingredient)
         if (activeIngs.length > 0) {
           const ingText = [
             r.title || "",
@@ -5132,20 +6358,21 @@
     function renderRecipeCard(recipe) {
       const isFav = state.favorites.includes(recipe.id);
       const totalMins = (recipe.prepTime || 10) + (recipe.cookTime || 15);
-      const isQuick = totalMins <= 22 || (Array.isArray(recipe.tags) && recipe.tags.includes("Quick"));
+      const isQuick = totalMins <= 22 || (Array.isArray(recipe.tags) && rTagsIncludesQuick(recipe.tags));
       const imgSrc = getRecipeImageSrc(recipe);
       const dispTitle = trText(recipe.title);
       const dispSummary = trText(recipe.summary || "");
       const dispCat = trCategory(recipe.category);
+      const cleanEmoji = (recipe.emoji || "🍖").trim();
 
       return `
-        <article onclick="openRecipeModal('${recipe.id}')" class="ios-press recipe-card">
+        <article onclick="openRecipeModal('${escapeJs(recipe.id)}')" class="ios-press recipe-card">
           <div class="recipe-card-body">
             <div class="recipe-thumb ${recipe.tone || "tone-amber"}">
               ${
                 imgSrc
                   ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(dispTitle)}" loading="lazy" onerror="handleRecipeImgError(this, '${escapeJs(recipe.id)}')" />`
-                  : `<span>${recipe.emoji || "🍖"}</span>`
+                  : `<span>${escapeHtml(cleanEmoji)}</span>`
               }
             </div>
 
@@ -5161,7 +6388,8 @@
             </div>
 
             <button
-              onclick="event.stopPropagation(); toggleFavorite('${recipe.id}')"
+              type="button"
+              onclick="event.stopPropagation(); toggleFavorite('${escapeJs(recipe.id)}')"
               class="ios-press fav-icon-btn ${isFav ? "saved" : ""}"
               aria-label="${isFav ? "Remove from saved" : "Save recipe"}">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
@@ -5174,7 +6402,7 @@
             <div class="meta-badges">
               <span class="meta-pill">${recipe.baseServings} ${escapeHtml(t("servings").toLowerCase())}</span>
               <span class="meta-pill">${recipe.calories || 550} kcal</span>
-              ${recipe.protein ? `<span class="meta-pill">${recipe.protein}g protein</span>` : ""}
+              ${recipe.protein ? `<span class="meta-pill">${recipe.protein}g ${escapeHtml(t("protein").toLowerCase())}</span>` : ""}
             </div>
             <span class="cook-cta">
               ${escapeHtml(t("cookCta"))}
@@ -5185,6 +6413,10 @@
           </div>
         </article>
       `;
+    }
+
+    function rTagsIncludesQuick(tags) {
+      return Array.isArray(tags) && tags.includes("Quick");
     }
 
     function renderDiscoverFeed() {
@@ -5203,7 +6435,7 @@
             <div class="empty-emoji">🔍</div>
             <h3>${state.lang === "da" ? "Ingen opskrifter fundet" : "No Recipes Found"}</h3>
             <p>${state.lang === "da" ? "Prøv at fjerne et filter eller søge på en anden ingrediens." : "Try removing a filter or searching for another ingredient."}</p>
-            ${hasFilters ? `<button onclick="resetAllFilters(); clearSearch();" class="ios-press btn-dark" style="margin-top:14px;">${state.lang === "da" ? "Nulstil alle filtre" : "Reset All Filters"}</button>` : ""}
+            ${hasFilters ? `<button type="button" onclick="resetAllFilters(); clearSearch();" class="ios-press btn-dark" style="margin-top:14px;">${state.lang === "da" ? "Nulstil alle filtre" : "Reset All Filters"}</button>` : ""}
           </div>
         `;
         return;
@@ -5234,10 +6466,10 @@
       const idx = state.favorites.indexOf(recipeId);
       if (idx > -1) {
         state.favorites.splice(idx, 1);
-        showToast("Removed from Saved");
+        showToast(t("removedFromSaved"));
       } else {
         state.favorites.push(recipeId);
-        showToast("Saved to Favorites");
+        showToast(t("savedToFavorites"));
       }
       saveState();
       renderDiscoverFeed();
@@ -5252,7 +6484,6 @@
        ========================================================================= */
     function parseLeadingQuantityFromName(name) {
       if (!name || typeof name !== "string") return null;
-      // Match leading numbers or fractions like "500 g ...", "2.5 tbsp ...", "1/2 cup ..."
       const match = name.trim().match(/^(\d+(?:\s*\/\s*\d+|\.\d+)?)\s*([a-zA-ZæøåÆØÅ%()-]+)?\s+(.+)$/);
       if (!match) return null;
 
@@ -5365,6 +6596,7 @@
       const imgSrc = getRecipeImageSrc(recipe);
       const totalCals = (recipe.calories || 550) * state.portionMultiplier;
       const totalProtein = (recipe.protein || 40) * state.portionMultiplier;
+      const cleanEmoji = (recipe.emoji || "🍖").trim();
 
       const ingredientsHtml = recipe.ingredients.map((ing, idx) => {
         const key = `${recipe.id}_${idx}`;
@@ -5372,7 +6604,7 @@
         const { qtyStr, unitStr, nameStr } = getScaledIngredientParts(ing, state.portionMultiplier);
 
         return `
-          <div onclick="toggleIngredientCheck('${recipe.id}', ${idx})" class="ios-press ingredient-row ${checked ? "checked" : ""}">
+          <div onclick="toggleIngredientCheck('${escapeJs(recipe.id)}', ${idx})" class="ios-press ingredient-row ${checked ? "checked" : ""}">
             <div class="check-circle ${checked ? "checked-accent" : ""}">
               ${checked ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ""}
             </div>
@@ -5390,7 +6622,7 @@
 
         return `
           <div class="step-card ${done ? "done" : ""}">
-            <div onclick="toggleStepCheck('${recipe.id}', ${idx})" class="step-top" style="cursor:pointer;">
+            <div onclick="toggleStepCheck('${escapeJs(recipe.id)}', ${idx})" class="step-top" style="cursor:pointer;">
               <div class="step-num">
                 ${done ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : idx + 1}
               </div>
@@ -5400,7 +6632,7 @@
             ${
               step.timerMins
                 ? `<div class="step-timer-row">
-                     <button onclick="startStepTimer(${step.timerMins}, '${escapeJs(step.timerLabel || "Step " + (idx + 1))}')" class="ios-press inline-timer-pill">
+                     <button type="button" onclick="startStepTimer(${step.timerMins}, '${escapeJs(step.timerLabel || "Step " + (idx + 1))}')" class="ios-press inline-timer-pill">
                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
                          <circle cx="12" cy="13" r="8"></circle>
                          <path d="M12 9v4l2.5 2.5"></path>
@@ -5420,7 +6652,7 @@
             ${
               imgSrc
                 ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(trText(recipe.title))}" onerror="handleRecipeImgError(this, '${escapeJs(recipe.id)}')" />`
-                : `<span>${recipe.emoji || "🍖"}</span>`
+                : `<span>${escapeHtml(cleanEmoji)}</span>`
             }
           </div>
           <div>
@@ -5432,10 +6664,10 @@
         <p class="detail-summary">${escapeHtml(trText(recipe.summary || ""))}</p>
 
         <div class="photo-toolbar">
-          <button onclick="cycleRecipePhoto('${recipe.id}')" class="ios-press photo-mini-btn">
+          <button type="button" onclick="cycleRecipePhoto('${escapeJs(recipe.id)}')" class="ios-press photo-mini-btn">
             <span>${escapeHtml(t("nextPhoto"))}</span>
           </button>
-          <button onclick="setCustomRecipePhoto('${recipe.id}')" class="ios-press photo-mini-btn">
+          <button type="button" onclick="setCustomRecipePhoto('${escapeJs(recipe.id)}')" class="ios-press photo-mini-btn">
             <span>${escapeHtml(t("pastePhotoUrl"))}</span>
           </button>
         </div>
@@ -5471,6 +6703,7 @@
             <div class="scaler-group" role="group" aria-label="Portion multiplier">
               ${[1, 2, 3].map(mult => `
                 <button
+                  type="button"
                   onclick="setPortionMultiplier(${mult})"
                   class="ios-press scaler-btn ${state.portionMultiplier === mult ? "active" : ""}">
                   ${mult}x
@@ -5481,7 +6714,7 @@
 
           <div>${ingredientsHtml}</div>
 
-          <button onclick="addRecipeIngredientsToShopping('${recipe.id}')" class="ios-press add-all-groceries-btn">
+          <button type="button" onclick="addRecipeIngredientsToShopping('${escapeJs(recipe.id)}')" class="ios-press add-all-groceries-btn">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
               <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
               <path d="M3 6h18"></path>
@@ -5524,7 +6757,14 @@
       saveState();
       updateShoppingBadge();
       renderShoppingList();
-      showToast(addedCount > 0 ? `Added ${addedCount} item${addedCount === 1 ? "" : "s"} to Groceries` : "Already in Groceries");
+      if (addedCount > 0) {
+        const msg = state.lang === "da"
+          ? `Tilføjede ${addedCount} ${addedCount === 1 ? "vare" : "varer"} til indkøb`
+          : `Added ${addedCount} item${addedCount === 1 ? "" : "s"} to Groceries`;
+        showToast(msg);
+      } else {
+        showToast(t("alreadyInGroceries"));
+      }
     }
 
     function init() {
@@ -5547,7 +6787,7 @@
       state.shoppingList.unshift({
         id: `shop_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         text,
-        recipeTitle: "Custom item",
+        recipeTitle: state.lang === "da" ? "Ekstra vare" : "Custom item",
         done: false
       });
 
@@ -5555,7 +6795,7 @@
       saveState();
       renderShoppingList();
       updateShoppingBadge();
-      showToast("Added to Groceries");
+      showToast(t("addedToGroceries"));
     }
 
     function clearCheckedShopping() {
@@ -5563,7 +6803,7 @@
       saveState();
       renderShoppingList();
       updateShoppingBadge();
-      showToast("Cleared completed items");
+      showToast(t("clearedDoneItems"));
     }
 
     function toggleShoppingItem(itemId) {
@@ -5578,11 +6818,14 @@
     function setCustomRecipePhoto(recipeId) {
       const recipe = state.recipes.find(r => r.id === recipeId);
       if (!recipe) return;
-      const entered = window.prompt("Paste a direct photo URL (https://...) for this dish:", recipe.imageUrl || "");
+      const promptText = state.lang === "da"
+        ? "Indsæt en direkte billed-URL (https://...) til denne ret:"
+        : "Paste a direct photo URL (https://...) for this dish:";
+      const entered = window.prompt(promptText, recipe.imageUrl || "");
       if (entered === null) return;
       const clean = entered.trim();
       if (clean && !/^https?:\/\//i.test(clean)) {
-        showToast("Please use a valid http(s) photo URL");
+        showToast(t("invalidPhotoUrl"));
         return;
       }
       recipe.imageUrl = clean;
@@ -5597,7 +6840,7 @@
         updateModalFavoriteBtn();
         renderRecipeModalContent();
       }
-      showToast("Dish photo updated");
+      showToast(t("photoUpdated"));
     }
 
     /* =========================================================================
@@ -5747,7 +6990,7 @@
           .map(r => ({
             id: r.id,
             title: trText(r.title),
-            meta: `${(r.prepTime || 5) + (r.cookTime || 10)} min • ${r.calories} kcal • ${r.protein || 40}g protein`
+            meta: `${(r.prepTime || 5) + (r.cookTime || 10)} min • ${r.calories} kcal • ${r.protein || 40}g ${t("protein").toLowerCase()}`
           }));
         return {
           text: isDa
@@ -5764,7 +7007,7 @@
           .map(r => ({
             id: r.id,
             title: trText(r.title),
-            meta: `${(r.prepTime || 2) + (r.cookTime || 5)} min • ${r.calories} kcal • ${r.protein || 25}g protein`
+            meta: `${(r.prepTime || 2) + (r.cookTime || 5)} min • ${r.calories} kcal • ${r.protein || 25}g ${t("protein").toLowerCase()}`
           }));
         return {
           text: isDa
@@ -5783,7 +7026,7 @@
           matches: topBulk.map(r => ({
             id: r.id,
             title: trText(r.title),
-            meta: `${r.calories} kcal • ${r.protein || 40}g protein • ${(r.prepTime || 10) + (r.cookTime || 15)} min`
+            meta: `${r.calories} kcal • ${r.protein || 40}g ${t("protein").toLowerCase()} • ${(r.prepTime || 10) + (r.cookTime || 15)} min`
           }))
         };
       }
@@ -5797,12 +7040,11 @@
           matches: topMuscle.map(r => ({
             id: r.id,
             title: trText(r.title),
-            meta: `${r.protein}g protein • ${r.calories} kcal • ${(r.prepTime || 10) + (r.cookTime || 15)} min`
+            meta: `${r.protein}g ${t("protein").toLowerCase()} • ${r.calories} kcal • ${(r.prepTime || 10) + (r.cookTime || 15)} min`
           }))
         };
       }
 
-      // Ingredient fridge finder: match typed ingredients against all recipes (supports English & Danish words)
       const tokens = extractPantryTokens(question);
       const recipeMatches = findRecipesByIngredients(tokens);
 
@@ -5823,7 +7065,7 @@
       if (activeRec) {
         return {
           text: isDa
-            ? `👨‍🍳 Til "${trText(activeRec.title)}" (${activeRec.calories} kcal • ${activeRec.protein || 40}g protein):\nSkriv de ingredienser du har i køleskabet (f.eks. "æg, bacon, ost") for at finde opskrifter!`
+            ? `👨‍🍳 Til "${trText(activeRec.title)}" (${activeRec.calories} kcal • ${activeRec.protein || 40}g ${t("protein").toLowerCase()}):\nSkriv de ingredienser du har i køleskabet (f.eks. "æg, bacon, ost") for at finde opskrifter!`
             : `👨‍🍳 For "${activeRec.title}" (${activeRec.calories} kcal • ${activeRec.protein || 40}g protein):\nType any ingredients you have in your fridge (like "eggs, bacon, cheese") to find matching dishes, or ask for ingredient swaps!`
         };
       }
@@ -5888,12 +7130,10 @@
       const tests = [];
       const record = (name, ok, detail) => tests.push({ name, ok: !!ok, detail });
 
-      // 1. Recipe Catalog Integrity
       const totalRecipes = Array.isArray(state.recipes) ? state.recipes.length : 0;
       const validStructure = state.recipes.every(r => r.id && r.title && Array.isArray(r.ingredients) && Array.isArray(r.steps));
       record("Recipe Catalog Loaded", totalRecipes >= 100 && validStructure, `${totalRecipes} recipes verified with ingredients & steps`);
 
-      // 2. Category & Combined Filter Engine
       const savedCats = [...state.selectedCategories];
       const savedCat = state.selectedCategory;
       const savedIngs = [...state.selectedIngredients];
@@ -5919,12 +7159,10 @@
       state.searchQuery = savedQuery;
       record("Combined Filter Engine", lazyCount > 0 && noVegCount > 0 && comboCount > 0, `Lazy: ${lazyCount}, No Veggies: ${noVegCount}, Weight+Muscle: ${comboCount}`);
 
-      // 3. Portion Scaler Math (1x -> 2x -> 3x)
       const scaledStd = getScaledIngredientParts({ qty: 250, unit: "g", name: "Chicken breast" }, 3);
       const scaledStr = getScaledIngredientParts({ qty: null, unit: "", name: "500 g Ground beef" }, 2);
       record("Portion Multiplier (1x/2x/3x)", scaledStd.qtyStr === "750" && scaledStr.qtyStr === "1000", `250g×3=${scaledStd.qtyStr}g, 500g×2=${scaledStr.qtyStr}g`);
 
-      // 4. Danish / English Translation Engine
       const prevLang = state.lang;
       state.lang = "da";
       const daSample = trText("Chicken breast & Bacon");
@@ -5932,21 +7170,17 @@
       state.lang = prevLang;
       record("DA / EN Translation Engine", daSample.includes("Kyllingebryst") && daUnitSample === "spsk", `"Chicken breast & Bacon" → "${daSample}", tbsp → "${daUnitSample}"`);
 
-      // 5. MadBot Fridge Ingredient Matcher
       const tokens = extractPantryTokens("eggs, bacon, cheese");
       const matches = findRecipesByIngredients(tokens);
       record("MadBot Fridge Ingredient Matcher", tokens.length === 3 && matches.length > 0, `Matched ${matches.length} recipes for [eggs, bacon, cheese]`);
 
-      // 6. Cooking Guide Cheat Sheet Data
-      const guideValid = Array.isArray(COOK_GUIDE_ITEMS) && COOK_GUIDE_ITEMS.length >= 8 && COOK_GUIDE_ITEMS[0].modes.length >= 5;
+      const guideValid = Array.isArray(COOK_GUIDE_ITEMS) && COOK_GUIDE_ITEMS.length >= 12 && COOK_GUIDE_ITEMS[0].modes.length >= 5;
       record("How Do I Cook It? Guide", guideValid, `${COOK_GUIDE_ITEMS.length} food types & meat doneness levels ready`);
 
-      // 7. Image Fallback & SVG/Canvas Renderer
       const samplePhoto = getRecipeImageSrc(state.recipes[0]);
       const canvasArtwork = generateFoodArtworkDataUrl(state.recipes[0]);
       record("Food Photos & Canvas Fallback", Boolean(samplePhoto) && canvasArtwork.startsWith("data:image/png"), "Direct URL + offline PNG fallback verified");
 
-      // 8. LocalStorage Persistence Check
       let storageOk = false;
       try {
         localStorage.setItem("__yallah_qa_ping__", "ok");
@@ -6038,7 +7272,7 @@
               Recipes: <b>${state.recipes.length}</b> • Saved: <b>${state.favorites.length}</b> • Groceries: <b>${state.shoppingList.length}</b> • Lang: <b>${state.lang.toUpperCase()}</b>
             </div>
           </div>
-          <button onclick="runAllAdminDiagnostics(false)" class="ios-press btn-dark" style="height:38px; padding:0 12px; font-size:12px;">Re-Run</button>
+          <button type="button" onclick="runAllAdminDiagnostics(false)" class="ios-press btn-dark" style="height:38px; padding:0 12px; font-size:12px;">Re-Run</button>
         </div>
 
         <div>
@@ -6046,35 +7280,35 @@
             <span>1. Interactive Feature Triggers</span>
           </div>
           <div class="filter-option-grid">
-            <button onclick="adminTestRandomRecipe()" class="ios-press filter-option-btn">
+            <button type="button" onclick="adminTestRandomRecipe()" class="ios-press filter-option-btn">
               <span>🥘 Open Recipe (2x Scale)</span>
               <span>→</span>
             </button>
-            <button onclick="adminTestStartTimer()" class="ios-press filter-option-btn">
+            <button type="button" onclick="adminTestStartTimer()" class="ios-press filter-option-btn">
               <span>⏱️ Test 6-Sec Timer + Sound</span>
               <span>→</span>
             </button>
-            <button onclick="adminTestGroceries()" class="ios-press filter-option-btn">
+            <button type="button" onclick="adminTestGroceries()" class="ios-press filter-option-btn">
               <span>🛒 Test Add to Groceries</span>
               <span>→</span>
             </button>
-            <button onclick="adminTestCombinedFilters()" class="ios-press filter-option-btn">
+            <button type="button" onclick="adminTestCombinedFilters()" class="ios-press filter-option-btn">
               <span>🎛️ Test Combined Filters</span>
               <span>→</span>
             </button>
-            <button onclick="adminTestCookGuide()" class="ios-press filter-option-btn">
+            <button type="button" onclick="adminTestCookGuide()" class="ios-press filter-option-btn">
               <span>🥩 Test Cook Doneness Guide</span>
               <span>→</span>
             </button>
-            <button onclick="adminTestWelcomePopup()" class="ios-press filter-option-btn">
+            <button type="button" onclick="adminTestWelcomePopup()" class="ios-press filter-option-btn">
               <span>👋 Test Startup Craving Modal</span>
               <span>→</span>
             </button>
-            <button onclick="toggleAppLanguage(); renderAdminModeModal();" class="ios-press filter-option-btn">
+            <button type="button" onclick="toggleAppLanguage(); renderAdminModeModal();" class="ios-press filter-option-btn">
               <span>🌐 Switch Language (${state.lang === "da" ? "EN" : "DA"})</span>
               <span>↻</span>
             </button>
-            <button onclick="closeAdminModeModal(); openAddRecipeModal();" class="ios-press filter-option-btn">
+            <button type="button" onclick="closeAdminModeModal(); openAddRecipeModal();" class="ios-press filter-option-btn">
               <span>➕ Test Add Custom Recipe</span>
               <span>→</span>
             </button>
@@ -6101,8 +7335,8 @@
         </div>
 
         <div style="display:flex; gap:8px; margin-top:4px;">
-          <button onclick="adminResetCatalogData()" class="ios-press btn-danger-soft" style="flex:1; height:42px; border-radius:14px; font-size:12.5px;">Reset Default Recipes</button>
-          <button onclick="resetAllFilters(); clearSearch(); renderAdminModeModal(); showToast('Filters & search cleared');" class="ios-press btn-subtle" style="flex:1; height:42px; border-radius:14px; font-size:12.5px;">Clear All Filters</button>
+          <button type="button" onclick="adminResetCatalogData()" class="ios-press btn-danger-soft" style="flex:1; height:42px; border-radius:14px; font-size:12.5px;">Reset Default Recipes</button>
+          <button type="button" onclick="resetAllFilters(); clearSearch(); renderAdminModeModal(); showToast(t('filtersCleared'));" class="ios-press btn-subtle" style="flex:1; height:42px; border-radius:14px; font-size:12.5px;">Clear All Filters</button>
         </div>
       `;
     }
@@ -6151,12 +7385,12 @@
               <span style="font-size:12px; color:var(--ink-muted);">${escapeHtml(t("botSubtitle"))}</span>
             </div>
           </div>
-          <button onclick="clearMadBotChat()" class="ios-press btn-subtle">${escapeHtml(t("botClear"))}</button>
+          <button type="button" onclick="clearMadBotChat()" class="ios-press btn-subtle">${escapeHtml(t("botClear"))}</button>
         </div>
 
         <div class="bot-chips no-scrollbar">
           ${quickPrompts.map(p => `
-            <button onclick="askMadBot('${escapeJs(p)}')" class="ios-press bot-chip">${escapeHtml(p)}</button>
+            <button type="button" onclick="askMadBot('${escapeJs(p)}')" class="ios-press bot-chip">${escapeHtml(p)}</button>
           `).join("")}
         </div>
 
@@ -6168,7 +7402,7 @@
                 Array.isArray(m.matches) && m.matches.length > 0
                   ? `<div class="bot-match-list">
                       ${m.matches.map(match => `
-                        <button onclick="openRecipeModal('${escapeJs(match.id)}')" class="ios-press bot-match-card">
+                        <button type="button" onclick="openRecipeModal('${escapeJs(match.id)}')" class="ios-press bot-match-card">
                           <div style="min-width:0;">
                             <span class="bot-match-title">${escapeHtml(match.title)}</span>
                             <span class="bot-match-meta">${escapeHtml(match.meta)}</span>
@@ -6197,45 +7431,6 @@
       const msgBox = document.getElementById("botMessagesList");
       if (msgBox) {
         msgBox.scrollTop = msgBox.scrollHeight;
-      }
-    }
-
-    function renderGoalFeeds() {
-      const weightFeed = document.getElementById("weightFeed");
-      const muscleFeed = document.getElementById("muscleFeed");
-
-      if (weightFeed) {
-        const weightRecipes = state.recipes
-          .filter(
-            r =>
-              (r.calories || 0) >= 630 ||
-              r.category === "Weight Gain" ||
-              (Array.isArray(r.tags) && r.tags.includes("Weight Gain"))
-          )
-          .sort((a, b) => (b.calories || 0) - (a.calories || 0));
-
-        const weightSub = document.getElementById("weightSubtitle");
-        if (weightSub) {
-          weightSub.textContent = `${weightRecipes.length} calorie-dense meals (630+ kcal)`;
-        }
-        weightFeed.innerHTML = weightRecipes.map(renderRecipeCard).join("");
-      }
-
-      if (muscleFeed) {
-        const muscleRecipes = state.recipes
-          .filter(
-            r =>
-              (r.protein || 0) >= 42 ||
-              r.category === "Muscle Gain" ||
-              (Array.isArray(r.tags) && r.tags.includes("Muscle Gain"))
-          )
-          .sort((a, b) => (b.protein || 0) - (a.protein || 0));
-
-        const muscleSub = document.getElementById("muscleSubtitle");
-        if (muscleSub) {
-          muscleSub.textContent = `${muscleRecipes.length} high-protein meals (42g+ protein)`;
-        }
-        muscleFeed.innerHTML = muscleRecipes.map(renderRecipeCard).join("");
       }
     }
 
@@ -6283,7 +7478,7 @@
       saveState();
       renderShoppingList();
       updateShoppingBadge();
-      showToast("Grocery list reset");
+      showToast(t("groceryListReset"));
     }
 
     function updateShoppingBadge() {
@@ -6300,6 +7495,8 @@
     function renderShoppingList() {
       const container = document.getElementById("shoppingListContainer");
       const subtitle = document.getElementById("shoppingSubtitle");
+      const heading = document.getElementById("shoppingListHeading");
+      if (heading) heading.textContent = t("shoppingList");
       const remaining = state.shoppingList.filter(i => !i.done).length;
       subtitle.textContent = `${remaining} ${remaining === 1 ? t("itemRemaining") : t("itemsRemaining")}`;
 
@@ -6317,7 +7514,7 @@
       container.innerHTML = state.shoppingList
         .map(
           item => `
-          <div onclick="toggleShoppingItem('${item.id}')" class="ios-press grocery-item ${item.done ? "done" : ""}">
+          <div onclick="toggleShoppingItem('${escapeJs(item.id)}')" class="ios-press grocery-item ${item.done ? "done" : ""}">
             <div class="check-circle ${item.done ? "checked" : ""}">
               ${item.done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ""}
             </div>
@@ -6373,7 +7570,8 @@
       updateTimerDisplay();
 
       state.timer.intervalId = setInterval(tickTimer, 1000);
-      showToast(state.lang === "da" ? `Startede ${minutes} min timer` : `Started ${minutes}m timer`);
+      const minsDisp = Number.isInteger(minutes) ? minutes : Math.max(1, Math.round(totalSecs / 60));
+      showToast(state.lang === "da" ? `Startede ${minsDisp} min timer` : `Started ${minsDisp}m timer`);
     }
 
     function tickTimer() {
@@ -6486,7 +7684,9 @@
         imageUrl,
         emoji: emojiMap[category] || "🍽️",
         tone: toneMap[category] || "tone-amber",
-        summary: `Homemade ${category.toLowerCase()} recipe with ${rawIngredients.length} ingredients ready in ${cookTime + 10} minutes.`,
+        summary: state.lang === "da"
+          ? `Hjemmelavet ${trCategory(category).toLowerCase()}-opskrift med ${rawIngredients.length} ingredienser klar på ${cookTime + 10} minutter.`
+          : `Homemade ${category.toLowerCase()} recipe with ${rawIngredients.length} ingredients ready in ${cookTime + 10} minutes.`,
         ingredients: rawIngredients.map(parseIngredientLine),
         steps: rawSteps.map((stepLine, idx) => {
           const minMatch = stepLine.match(/(\d+)\s*(?:min|minute)/i);
@@ -6504,7 +7704,7 @@
       e.target.reset();
       switchTab("recipes");
       renderDiscoverFeed();
-      showToast("Recipe added!");
+      showToast(t("recipeAdded"));
       openRecipeModal(newRecipe.id);
     }
 
