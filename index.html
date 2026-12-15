@@ -253,6 +253,142 @@
       box-shadow: 0 2px 6px rgba(28, 25, 23, 0.18);
     }
 
+    /* Compact 3-Line Filter Button & Popover Sheet */
+    .filter-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .filter-menu-btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 1px 3px rgba(28, 25, 23, 0.05);
+    }
+
+    .filter-menu-btn.filtered {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .filter-active-chip {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+
+    .filter-menu-sheet {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-cream);
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      padding: 12px 20px calc(24px + var(--safe-bottom));
+      box-shadow: var(--shadow-sheet);
+      animation: sheetSlideUp 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    .filter-option-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .filter-option-btn {
+      padding: 12px 14px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .filter-option-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .filter-section-label {
+      margin-top: 16px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-ingredient-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 9px;
+      max-height: 150px;
+      overflow-y: auto;
+      padding-bottom: 4px;
+    }
+
+    .filter-ing-chip {
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .filter-ing-chip.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .filter-apply-btn {
+      width: 100%;
+      height: 46px;
+      margin-top: 14px;
+      border-radius: 15px;
+      border: none;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
     /* =========================================================================
        MAIN VIEWPORT & RECIPE CARDS
        ========================================================================= */
@@ -1452,138 +1588,121 @@
           </button>
         </div>
 
-        <div id="categoryPills" class="category-pills no-scrollbar"></div>
+        <div class="filter-bar-row">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button onclick="openFilterMenuModal()" id="filterMenuBtn" class="ios-press filter-menu-btn" aria-label="Open filters">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+              <span id="filterMenuBtnLabel">Filters</span>
+            </button>
+
+            <button onclick="openCookGuideModal()" id="cookGuideBtn" class="ios-press filter-menu-btn" style="background: var(--accent-soft); color: var(--accent); border-color: rgba(217, 72, 43, 0.22);" aria-label="How do I cook it">
+              <span>🔥</span>
+              <span id="cookGuideBtnLabel">How do i cook it?</span>
+            </button>
+          </div>
+          <div id="activeFilterChipWrap" class="hidden" style="display:flex; align-items:center; gap:5px; max-width:100%;">
+            <span id="activeFilterSummary" class="filter-active-chip"></span>
+            <button onclick="resetAllFilters()" id="quickClearFiltersBtn" class="ios-press" style="height:26px; padding:0 9px; border-radius:999px; border:none; background:var(--ink); color:#FFFFFF; font-size:11px; font-weight:800; flex-shrink:0;" aria-label="Clear filters">✕ Clear</button>
+          </div>
+        </div>
+
+        <div id="categoryPills" class="category-pills no-scrollbar hidden"></div>
       </div>
     </header>
 
     <!-- ===================================================================
-         MAIN SCROLLABLE CONTENT
+         FILTER MENU BOTTOM SHEET MODAL
          =================================================================== -->
-    <main id="mainScroll" class="main-scroll no-scrollbar">
-      <!-- View 1: Recipes -->
-      <section id="view-recipes">
-        <div class="feed-meta">
-          <span id="recipeCountLabel">7 hearty recipes</span>
-          <span class="feed-meta-highlight">Tap any dish to cook</span>
-        </div>
-        <div id="recipeFeed" class="recipe-list"></div>
-      </section>
-
-      <!-- View 2: Groceries -->
-      <section id="view-groceries" class="hidden">
-        <div class="grocery-banner">
-          <div>
-            <h2 id="shoppingHeading">Shopping List</h2>
-            <p id="shoppingSubtitle">0 items remaining</p>
-          </div>
-          <div class="grocery-actions">
-            <button id="clearDoneBtn" onclick="clearCheckedShopping()" class="ios-press btn-subtle">Clear Done</button>
-            <button id="resetGroceriesBtn" onclick="clearAllShopping()" class="ios-press btn-danger-soft">Reset</button>
+    <div id="filterMenuModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="filterModalTitle">
+      <div onclick="closeFilterMenuModal()" class="modal-backdrop"></div>
+      <div class="filter-menu-sheet" style="max-height: 86dvh; overflow-y: auto;">
+        <div class="sheet-grabber"></div>
+        <div class="sheet-top-bar">
+          <strong id="filterModalTitle" style="font-size: 18px; font-weight: 900;">Filter Recipes</strong>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button onclick="resetAllFilters()" id="filterResetBtn" class="ios-press btn-subtle">Reset</button>
+            <button onclick="closeFilterMenuModal()" id="filterDoneBtn" class="ios-press sheet-close-btn">Done</button>
           </div>
         </div>
 
-        <form onsubmit="addCustomShoppingItem(event)" class="custom-grocery-form">
-          <input
-            id="customGroceryInput"
-            type="text"
-            class="custom-grocery-input"
-            placeholder="Add extra item (e.g. Crusty sourdough)..."
-          />
-          <button id="customGroceryAddBtn" type="submit" class="ios-press btn-dark">Add</button>
-        </form>
-
-        <div id="shoppingListContainer"></div>
-      </section>
-
-      <!-- View 3: Saved -->
-      <section id="view-saved" class="hidden">
-        <div id="savedFeed" class="recipe-list"></div>
-      </section>
-
-      <!-- View 4: Built-in Little Kitchen Bot (MadBot) -->
-      <section id="view-bot" class="hidden">
-        <div id="botTabContainer" class="bot-panel"></div>
-      </section>
-    </main>
-
-    <!-- ===================================================================
-         FLOATING LIVE COUNTDOWN TIMER BAR
-         =================================================================== -->
-    <div id="floatingTimerBar" class="floating-timer hidden">
-      <div class="timer-left">
-        <div class="timer-badge">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-            <circle cx="12" cy="13" r="8"></circle>
-            <path d="M12 9v4l2.5 2.5"></path>
-            <path d="M9 2h6"></path>
-          </svg>
+        <div id="filterCategoryLabel" class="filter-section-label">
+          <span>Categories & Goals</span>
         </div>
-        <div>
-          <div id="timerLabel" class="timer-label">Cooking</div>
-          <div id="timerDisplay" class="timer-digits">12:00</div>
+        <div id="filterOptionGrid" class="filter-option-grid"></div>
+
+        <div id="filterIngredientsLabel" class="filter-section-label">
+          <span>Ingredients</span>
+          <span id="selectedIngCountLabel" style="color: var(--accent);"></span>
         </div>
-      </div>
-      <div class="timer-controls">
-        <button id="timerToggleBtn" onclick="toggleTimerPause()" class="ios-press timer-btn">Pause</button>
-        <button onclick="resetTimer()" class="ios-press timer-btn">Reset</button>
-        <button onclick="stopTimer()" class="ios-press timer-btn timer-close" aria-label="Dismiss timer">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
+        <div id="filterIngredientGrid" class="filter-ingredient-grid no-scrollbar"></div>
+
+        <button onclick="closeFilterMenuModal()" id="filterApplyBtn" class="ios-press filter-apply-btn">Show Matching Recipes</button>
       </div>
     </div>
 
     <!-- ===================================================================
-         IOS BOTTOM TAB BAR
+         HOW DO I COOK IT? INTERACTIVE MEAT & FOOD GUIDE MODAL
          =================================================================== -->
-    <nav class="ios-tab-bar">
-      <button id="tab-recipes" onclick="switchTab('recipes')" class="ios-press tab-btn active">
-        <span class="tab-icon-wrap">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path>
-            <path d="M7 2v20"></path>
-            <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path>
-          </svg>
-        </span>
-        <span id="tabLabelRecipes" class="tab-label">Recipes</span>
-      </button>
+    <div id="cookGuideModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cookGuideModalTitle">
+      <div onclick="closeCookGuideModal()" class="modal-backdrop"></div>
+      <div class="filter-menu-sheet" style="max-height: 88dvh; overflow-y: auto;">
+        <div class="sheet-grabber"></div>
+        <div class="sheet-top-bar">
+          <div>
+            <div id="cookGuideKicker" style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent);">Kitchen Cheat Sheet</div>
+            <strong id="cookGuideModalTitle" style="font-size: 18px; font-weight: 900;">How do i cook it?</strong>
+          </div>
+          <button onclick="closeCookGuideModal()" id="cookGuideCloseBtn" class="ios-press sheet-close-btn">Close</button>
+        </div>
 
-      <button id="tab-groceries" onclick="switchTab('groceries')" class="ios-press tab-btn">
-        <span class="tab-icon-wrap">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
-            <path d="M3 6h18"></path>
-            <path d="M16 10a4 4 0 0 1-8 0"></path>
-          </svg>
-          <span id="shoppingBadge" class="tab-badge hidden">0</span>
-        </span>
-        <span id="tabLabelGroceries" class="tab-label">Groceries</span>
-      </button>
+        <div id="cookGuideFoodLabel" class="filter-section-label">
+          <span>1. Choose Meat or Food</span>
+        </div>
+        <div id="cookGuideFoodGrid" class="filter-ingredient-grid no-scrollbar" style="max-height: 150px;"></div>
 
-      <button id="tab-saved" onclick="switchTab('saved')" class="ios-press tab-btn">
-        <span class="tab-icon-wrap">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
-          </svg>
-        </span>
-        <span id="tabLabelSaved" class="tab-label">Saved</span>
-      </button>
+        <div id="cookGuideDonenessSection" class="hidden">
+          <div id="cookGuideDonenessLabel" class="filter-section-label">
+            <span>2. Choose Doneness / Style</span>
+          </div>
+          <div id="cookGuideDonenessGrid" class="filter-ingredient-grid no-scrollbar" style="max-height: 120px;"></div>
+        </div>
 
-      <button id="tab-bot" onclick="switchTab('bot')" class="ios-press tab-btn">
-        <span class="tab-icon-wrap">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="4" y="8" width="16" height="11" rx="4"></rect>
-            <path d="M12 3v5"></path>
-            <circle cx="9" cy="13.5" r="1.2" fill="currentColor"></circle>
-            <circle cx="15" cy="13.5" r="1.2" fill="currentColor"></circle>
-            <path d="M9 16.5h6"></path>
-          </svg>
-        </span>
-        <span class="tab-label">MadBot</span>
-      </button>
-    </nav>
+        <div id="cookGuideResultCard" style="margin-top: 14px; background: #FFFFFF; border: 1px solid var(--border); border-radius: 20px; padding: 15px; box-shadow: var(--shadow-card);"></div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         STARTUP CRAVING & INGREDIENT PICKER MODAL
+         =================================================================== -->
+    <div id="welcomeCravingModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="welcomeModalTitle">
+      <div onclick="closeWelcomeCravingModal(true)" class="modal-backdrop"></div>
+      <div class="filter-menu-sheet" style="max-height: 86dvh; overflow-y: auto;">
+        <div class="sheet-grabber"></div>
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:4px;">
+          <div>
+            <div id="welcomeKicker" style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent);">Yallah der er mad!</div>
+            <h2 id="welcomeModalTitle" style="margin:3px 0 0; font-size:20px; font-weight:900; line-height:1.2; color:var(--ink);">Craving anything specific?</h2>
+            <p id="welcomeModalSub" style="margin:4px 0 0; font-size:13px; color:var(--ink-secondary);">Pick ingredients you want to cook with, or jump straight into all recipes.</p>
+          </div>
+          <button onclick="closeWelcomeCravingModal(true)" id="welcomeCloseXBtn" class="ios-press sheet-close-btn" aria-label="Close">✕</button>
+        </div>
+
+        <div id="welcomeIngHeader" class="filter-section-label">
+          <span>Select Ingredients</span>
+          <span id="welcomeSelectedCount" style="color: var(--accent);"></span>
+        </div>
+        <div id="welcomeIngredientGrid" class="filter-ingredient-grid no-scrollbar" style="max-height: 220px;"></div>
+
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:16px;">
+          <button onclick="applyWelcomeSelection()" id="welcomeShowBtn" class="ios-press submit-primary-btn" style="height:46px; font-size:14.5px;">Show Matching Recipes</button>
+          <button onclick="closeWelcomeCravingModal(true)" id="welcomeBrowseAllBtn" class="ios-press btn-subtle" style="width:100%; height:44px; border-radius:14px; font-size:13.5px;">No thanks, browse all recipes</button>
+        </div>
+      </div>
+    </div>
 
     <!-- ===================================================================
          RECIPE DETAIL BOTTOM SHEET MODAL
@@ -1698,6 +1817,107 @@
       </svg>
       <span id="toastText">Saved</span>
     </div>
+
+    <!-- Main Scrollable Content Views -->
+    <main id="mainScroll" class="main-scroll no-scrollbar">
+      <section id="view-recipes">
+        <div class="feed-meta">
+          <span id="recipeCountLabel"></span>
+          <span class="feed-meta-highlight">Tap any dish to cook</span>
+        </div>
+        <div id="recipeFeed" class="recipe-list"></div>
+      </section>
+
+      <section id="view-groceries" class="hidden">
+        <div class="grocery-banner">
+          <div>
+            <h2 id="shoppingListHeading">Shopping List</h2>
+            <p id="shoppingSubtitle">0 items remaining</p>
+          </div>
+          <div class="grocery-actions">
+            <button onclick="clearCheckedShopping()" id="clearDoneBtn" class="ios-press btn-subtle">Clear Done</button>
+            <button onclick="clearAllShopping()" id="clearAllShoppingBtn" class="ios-press btn-danger-soft">Reset</button>
+          </div>
+        </div>
+
+        <form onsubmit="addCustomShoppingItem(event)" class="custom-grocery-form">
+          <input id="customGroceryInput" type="text" class="custom-grocery-input" placeholder="Add extra item (e.g. Crusty sourdough)..." />
+          <button id="addGroceryBtn" type="submit" class="ios-press btn-dark">Add</button>
+        </form>
+
+        <div id="shoppingListContainer"></div>
+      </section>
+
+      <section id="view-saved" class="hidden">
+        <div id="savedFeed" class="recipe-list"></div>
+      </section>
+
+      <section id="view-bot" class="hidden">
+        <div id="botTabContainer" class="bot-panel"></div>
+      </section>
+    </main>
+
+    <!-- Floating Countdown Timer Bar -->
+    <div id="floatingTimerBar" class="floating-timer hidden" role="region" aria-label="Cooking Timer">
+      <div class="timer-left">
+        <div class="timer-badge">⏱</div>
+        <div>
+          <div id="timerLabel" class="timer-label">Timer</div>
+          <div id="timerDisplay" class="timer-digits">00:00</div>
+        </div>
+      </div>
+      <div class="timer-controls">
+        <button onclick="toggleTimerPause()" id="timerToggleBtn" class="ios-press timer-btn">Pause</button>
+        <button onclick="resetTimer()" class="ios-press timer-btn">↺</button>
+        <button onclick="stopTimer()" class="ios-press timer-btn timer-close" aria-label="Stop Timer">✕</button>
+      </div>
+    </div>
+
+    <!-- iOS Bottom Navigation Tab Bar -->
+    <nav class="ios-tab-bar" aria-label="Main Navigation">
+      <button onclick="switchTab('recipes')" id="tab-recipes" class="ios-press tab-btn active">
+        <span class="tab-icon-wrap">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M3 11h18"></path>
+            <path d="M5 11a7 7 0 0 1 14 0"></path>
+            <line x1="12" y1="3" x2="12" y2="4"></line>
+          </svg>
+        </span>
+        <span id="tabLabelRecipes" class="tab-label">Recipes</span>
+      </button>
+
+      <button onclick="switchTab('groceries')" id="tab-groceries" class="ios-press tab-btn">
+        <span class="tab-icon-wrap">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+            <path d="M3 6h18"></path>
+          </svg>
+          <span id="shoppingBadge" class="tab-badge hidden">0</span>
+        </span>
+        <span id="tabLabelGroceries" class="tab-label">Groceries</span>
+      </button>
+
+      <button onclick="switchTab('saved')" id="tab-saved" class="ios-press tab-btn">
+        <span class="tab-icon-wrap">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </span>
+        <span id="tabLabelSaved" class="tab-label">Saved</span>
+      </button>
+
+      <button onclick="switchTab('bot')" id="tab-bot" class="ios-press tab-btn">
+        <span class="tab-icon-wrap">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <rect x="4" y="6" width="16" height="12" rx="4"></rect>
+            <circle cx="9.5" cy="12" r="1.2" fill="currentColor"></circle>
+            <circle cx="14.5" cy="12" r="1.2" fill="currentColor"></circle>
+            <path d="M12 2v4"></path>
+          </svg>
+        </span>
+        <span class="tab-label">MadBot</span>
+      </button>
+    </nav>
   </div>
 
   <script>
@@ -3484,6 +3704,8 @@
         prep: "Prep",
         cook: "Cook",
         servings: "Servings",
+        filters: "Filters",
+        filterRecipes: "Filter Recipes",
         calories: "Calories",
         protein: "Protein",
         carbs: "Carbs",
@@ -3539,6 +3761,8 @@
         prep: "Forb.",
         cook: "Tid",
         servings: "Portioner",
+        filters: "Filtre",
+        filterRecipes: "Filtrer opskrifter",
         calories: "Kalorier",
         protein: "Protein",
         carbs: "Kulhydrat",
@@ -3949,100 +4173,151 @@
       const addLabel = document.getElementById("addRecipeBtnLabel");
       if (addLabel) addLabel.textContent = t("addRecipe");
 
+      const filterBtnLabel = document.getElementById("filterMenuBtnLabel");
+      if (filterBtnLabel) filterBtnLabel.textContent = t("filters");
+
+      const cookGuideBtnLabel = document.getElementById("cookGuideBtnLabel");
+      if (cookGuideBtnLabel) cookGuideBtnLabel.textContent = isDa ? "Hvordan tilbereder jeg det?" : "How do i cook it?";
+
+      const cookGuideKicker = document.getElementById("cookGuideKicker");
+      if (cookGuideKicker) cookGuideKicker.textContent = isDa ? "Køkkenguide" : "Kitchen Cheat Sheet";
+
+      const cookGuideModalTitle = document.getElementById("cookGuideModalTitle");
+      if (cookGuideModalTitle) cookGuideModalTitle.textContent = isDa ? "Hvordan tilbereder jeg det?" : "How do i cook it?";
+
+      const cookGuideCloseBtn = document.getElementById("cookGuideCloseBtn");
+      if (cookGuideCloseBtn) cookGuideCloseBtn.textContent = t("close");
+
+      const cookGuideFoodLabel = document.querySelector("#cookGuideFoodLabel span");
+      if (cookGuideFoodLabel) cookGuideFoodLabel.textContent = isDa ? "1. Vælg kød eller råvare" : "1. Choose Meat or Food";
+
+      const cookGuideDonenessLabel = document.querySelector("#cookGuideDonenessLabel span");
+      if (cookGuideDonenessLabel) cookGuideDonenessLabel.textContent = isDa ? "2. Vælg stegning / tilberedning" : "2. Choose Doneness / Style";
+
+      const filterModalTitle = document.getElementById("filterModalTitle");
+      if (filterModalTitle) filterModalTitle.textContent = t("filterRecipes");
+
+      const filterResetBtn = document.getElementById("filterResetBtn");
+      if (filterResetBtn) filterResetBtn.textContent = t("reset");
+
+      const filterDoneBtn = document.getElementById("filterDoneBtn");
+      if (filterDoneBtn) filterDoneBtn.textContent = isDa ? "Færdig" : "Done";
+
+      const filterCatLabel = document.querySelector("#filterCategoryLabel span");
+      if (filterCatLabel) filterCatLabel.textContent = isDa ? "Kategorier & Mål" : "Categories & Goals";
+
+      const quickClearBtn = document.getElementById("quickClearFiltersBtn");
+      if (quickClearBtn) quickClearBtn.textContent = isDa ? "✕ Ryd" : "✕ Clear";
+
+      const filterIngLabel = document.querySelector("#filterIngredientsLabel span:first-child");
+      if (filterIngLabel) filterIngLabel.textContent = isDa ? "Ingredienser" : "Ingredients";
+
+      const filterApplyBtn = document.getElementById("filterApplyBtn");
+      if (filterApplyBtn) filterApplyBtn.textContent = isDa ? "Vis matchende opskrifter" : "Show Matching Recipes";
+
+      const welcomeTitle = document.getElementById("welcomeModalTitle");
+      if (welcomeTitle) welcomeTitle.textContent = isDa ? "Lyst til noget bestemt i dag?" : "Craving anything specific?";
+
+      const welcomeSub = document.getElementById("welcomeModalSub");
+      if (welcomeSub) welcomeSub.textContent = isDa ? "Vælg ingredienser du vil bruge, eller hop direkte videre til alle opskrifter." : "Pick ingredients you want to cook with, or jump straight into all recipes.";
+
+      const welcomeIngHeader = document.querySelector("#welcomeIngHeader span:first-child");
+      if (welcomeIngHeader) welcomeIngHeader.textContent = isDa ? "Vælg ingredienser" : "Select Ingredients";
+
+      const welcomeBrowseAllBtn = document.getElementById("welcomeBrowseAllBtn");
+      if (welcomeBrowseAllBtn) welcomeBrowseAllBtn.textContent = isDa ? "Nej tak, se alle opskrifter" : "No thanks, browse all recipes";
+
       const searchInput = document.getElementById("searchInput");
       if (searchInput) searchInput.placeholder = t("searchPlaceholder");
 
-      const shoppingHeading = document.getElementById("shoppingHeading");
-      if (shoppingHeading) shoppingHeading.textContent = t("shoppingList");
+      const addModalTitle = document.getElementById("addModalTitle");
+      if (addModalTitle) addModalTitle.textContent = t("addModalTitle");
 
-      const clearDoneBtn = document.getElementById("clearDoneBtn");
-      if (clearDoneBtn) clearDoneBtn.textContent = t("clearDone");
+      const addModalCancel = document.getElementById("addModalCancelLabel");
+      if (addModalCancel) addModalCancel.textContent = t("cancel");
 
-      const resetGroceriesBtn = document.getElementById("resetGroceriesBtn");
-      if (resetGroceriesBtn) resetGroceriesBtn.textContent = t("reset");
+      const closeRecipeModalLabel = document.getElementById("closeRecipeModalLabel");
+      if (closeRecipeModalLabel) closeRecipeModalLabel.textContent = t("close");
+
+      const fieldLabels = {
+        lblNewTitle: "lblNewTitle",
+        lblNewCategory: "lblNewCategory",
+        lblNewCookTime: "lblNewCookTime",
+        lblNewServings: "lblNewServings",
+        lblNewCalories: "lblNewCalories",
+        lblNewProtein: "lblNewProtein",
+        lblNewImageUrl: "lblNewImageUrl",
+        lblNewIngredients: "lblNewIngredients",
+        lblNewSteps: "lblNewSteps",
+        submitNewRecipeBtn: "submitNewRecipeBtn"
+      };
+      Object.entries(fieldLabels).forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        if (el) el.textContent = t(key);
+      });
 
       const customGroceryInput = document.getElementById("customGroceryInput");
       if (customGroceryInput) customGroceryInput.placeholder = t("customItemPlaceholder");
 
-      const customGroceryAddBtn = document.getElementById("customGroceryAddBtn");
-      if (customGroceryAddBtn) customGroceryAddBtn.textContent = t("add");
+      const addGroceryBtn = document.getElementById("addGroceryBtn");
+      if (addGroceryBtn) addGroceryBtn.textContent = t("add");
 
-      const tabRecipes = document.getElementById("tabLabelRecipes");
-      if (tabRecipes) tabRecipes.textContent = t("tabRecipes");
+      const clearDoneBtn = document.getElementById("clearDoneBtn");
+      if (clearDoneBtn) clearDoneBtn.textContent = t("clearDone");
 
-      const tabGroceries = document.getElementById("tabLabelGroceries");
-      if (tabGroceries) tabGroceries.textContent = t("tabGroceries");
+      const clearAllShoppingBtn = document.getElementById("clearAllShoppingBtn");
+      if (clearAllShoppingBtn) clearAllShoppingBtn.textContent = t("reset");
 
-      const tabSaved = document.getElementById("tabLabelSaved");
-      if (tabSaved) tabSaved.textContent = t("tabSaved");
-
-      const closeRecipeLabel = document.getElementById("closeRecipeModalLabel");
-      if (closeRecipeLabel) closeRecipeLabel.textContent = t("close");
-
-      // Translate Add New Recipe modal labels & options
-      const addModalFields = [
-        "addModalTitle", "lblNewTitle", "lblNewCategory", "lblNewCookTime",
-        "lblNewServings", "lblNewCalories", "lblNewProtein", "lblNewImageUrl",
-        "lblNewIngredients", "lblNewSteps", "submitNewRecipeBtn"
-      ];
-      addModalFields.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = t(id);
+      const tabLabels = {
+        tabLabelRecipes: "tabRecipes",
+        tabLabelGroceries: "tabGroceries",
+        tabLabelSaved: "tabSaved"
+      };
+      Object.entries(tabLabels).forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        if (el) el.textContent = t(key);
       });
-      const addCancelEl = document.getElementById("addModalCancelLabel");
-      if (addCancelEl) addCancelEl.textContent = t("cancel");
-
-      const catSelect = document.getElementById("newCategory");
-      if (catSelect) {
-        Array.from(catSelect.options).forEach(opt => {
-          opt.textContent = trCategory(opt.value);
-        });
-      }
-
-      const timerToggleBtn = document.getElementById("timerToggleBtn");
-      if (timerToggleBtn) {
-        timerToggleBtn.textContent = state.timer.paused ? t("resume") : t("pause");
-      }
-      const timerLabelEl = document.getElementById("timerLabel");
-      if (timerLabelEl && state.timer.label) {
-        timerLabelEl.textContent = trText(state.timer.label);
-      }
     }
 
     function toggleAppLanguage() {
       state.lang = state.lang === "da" ? "en" : "da";
-      try {
-        localStorage.setItem(STORAGE_KEYS.LANG, JSON.stringify(state.lang));
-      } catch (e) {}
+      saveState();
       applyStaticLanguageUI();
       renderCategoryPills();
-      renderDiscoverFeed();
-      renderShoppingList();
-      renderSavedFeed();
+      if (state.activeTab === "recipes") renderDiscoverFeed();
+      if (state.activeTab === "groceries") renderShoppingList();
+      if (state.activeTab === "saved") renderSavedFeed();
       if (state.activeTab === "bot") renderMadBotView();
       if (state.activeRecipeId) renderRecipeModalContent();
-      showToast(state.lang === "da" ? "Skiftet til dansk 🇩🇰" : "Switched to English 🇬🇧");
+      const welcomeModal = document.getElementById("welcomeCravingModal");
+      if (welcomeModal && !welcomeModal.classList.contains("hidden")) {
+        renderWelcomeCravingModal();
+      }
+      const cookGuideModal = document.getElementById("cookGuideModal");
+      if (cookGuideModal && !cookGuideModal.classList.contains("hidden")) {
+        renderCookGuideModal();
+      }
+      showToast(state.lang === "da" ? "Skiftede til Dansk 🇩🇰" : "Switched to English 🇬🇧");
     }
 
-    const storedRecipes = loadJSON(STORAGE_KEYS.RECIPES, null);
-    const mergedRecipes = Array.isArray(storedRecipes) && storedRecipes.length > 0
-      ? [
-          ...INITIAL_RECIPES.map(initRec => {
-            const savedMatch = storedRecipes.find(s => s.id === initRec.id);
-            return savedMatch && savedMatch.imageUrl ? { ...initRec, imageUrl: savedMatch.imageUrl } : initRec;
-          }),
-          ...storedRecipes.filter(s => !INITIAL_RECIPES.some(i => i.id === s.id))
-        ]
-      : [...INITIAL_RECIPES];
+    const DEFAULT_BOT_MESSAGES = [
+      {
+        role: "assistant",
+        text: "Hey! Tell me what ingredients you have in your fridge or pantry (like \"eggs, bacon, cheese\" or \"chicken, pasta, cream\") and I'll find matching recipes—or ask for ingredient swaps 👨‍🍳"
+      }
+    ];
 
     const state = {
-      lang: loadJSON(STORAGE_KEYS.LANG, "en"),
-      recipes: mergedRecipes,
-      favorites: loadJSON(STORAGE_KEYS.FAVORITES, ["one-pot-beef-mozzarella-lasagna", "garlic-butter-chicken-skewers"]),
+      recipes: loadJSON(STORAGE_KEYS.RECIPES, INITIAL_RECIPES),
+      favorites: loadJSON(STORAGE_KEYS.FAVORITES, ["one-pot-beef-mozzarella-lasagna", "crispy-chicken-shawarma-wraps"]),
       shoppingList: loadJSON(STORAGE_KEYS.SHOPPING, []),
-      activeTab: "recipes",
+      botMessages: loadJSON(STORAGE_KEYS.BOT_HISTORY, DEFAULT_BOT_MESSAGES),
+      lang: loadJSON(STORAGE_KEYS.LANG, "en") === "da" ? "da" : "en",
       selectedCategory: "All",
+      selectedCategories: [],
+      selectedIngredients: [],
       searchQuery: "",
+      activeTab: "recipes",
       activeRecipeId: null,
       portionMultiplier: 1,
       checkedIngredients: {},
@@ -4051,15 +4326,9 @@
         intervalId: null,
         initialSeconds: 0,
         remainingSeconds: 0,
-        label: "",
+        label: "Timer",
         paused: false
-      },
-      botMessages: loadJSON(STORAGE_KEYS.BOT_HISTORY, [
-        {
-          role: "assistant",
-          text: "Yallah! I'm MadBot 👨‍🍳 Type the ingredients you have in your fridge (e.g. 'eggs, bacon, cheese' or 'chicken, rice') and I'll find recipes you can make right now!"
-        }
-      ])
+      }
     };
 
     function saveState() {
@@ -4067,28 +4336,695 @@
         localStorage.setItem(STORAGE_KEYS.RECIPES, JSON.stringify(state.recipes));
         localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify(state.favorites));
         localStorage.setItem(STORAGE_KEYS.SHOPPING, JSON.stringify(state.shoppingList));
-        localStorage.setItem(STORAGE_KEYS.BOT_HISTORY, JSON.stringify(state.botMessages.slice(-20)));
+        localStorage.setItem(STORAGE_KEYS.BOT_HISTORY, JSON.stringify(state.botMessages));
+        localStorage.setItem(STORAGE_KEYS.LANG, JSON.stringify(state.lang));
       } catch (e) {
         // Ignore storage quota errors
       }
     }
 
+    if (Array.isArray(state.selectedCategories) && state.selectedCategories.length > 0 && state.selectedCategory === "All") {
+      state.selectedCategory = state.selectedCategories[0];
+    }
+
+    const FILTER_INGREDIENT_OPTIONS = [
+      { key: "chicken", en: "Chicken", da: "Kylling" },
+      { key: "beef", en: "Beef / Steak", da: "Oksekød / Bøf" },
+      { key: "bacon", en: "Bacon", da: "Bacon" },
+      { key: "egg", en: "Eggs", da: "Æg" },
+      { key: "cheese", en: "Cheese", da: "Ost" },
+      { key: "pasta", en: "Pasta / Noodles", da: "Pasta / Nudler" },
+      { key: "rice", en: "Rice", da: "Ris" },
+      { key: "potato", en: "Potatoes / Fries", da: "Kartofler / Pommes" },
+      { key: "tortilla", en: "Wraps / Tortillas", da: "Wraps / Tortillas" },
+      { key: "bread", en: "Bread / Buns", da: "Brød / Boller" },
+      { key: "cream", en: "Cream / Yogurt", da: "Fløde / Yoghurt" },
+      { key: "butter", en: "Butter", da: "Smør" },
+      { key: "tuna", en: "Tuna", da: "Tun" },
+      { key: "shrimp", en: "Shrimp", da: "Rejer" },
+      { key: "sausage", en: "Sausage", da: "Pølse" },
+      { key: "ham", en: "Ham", da: "Skinke" }
+    ];
+
+    function getActiveCategoryFilters() {
+      if (Array.isArray(state.selectedCategories) && state.selectedCategories.length > 0) {
+        return state.selectedCategories.filter(c => c && c !== "All");
+      }
+      if (state.selectedCategory && state.selectedCategory !== "All") {
+        return [state.selectedCategory];
+      }
+      return [];
+    }
+
+    function toggleCategoryFilter(cat) {
+      if (cat === "All") {
+        state.selectedCategories = [];
+        state.selectedCategory = "All";
+      } else {
+        const current = new Set(getActiveCategoryFilters());
+        if (current.has(cat)) {
+          current.delete(cat);
+        } else {
+          current.add(cat);
+        }
+        state.selectedCategories = Array.from(current);
+        state.selectedCategory = state.selectedCategories[0] || "All";
+      }
+      renderCategoryPills();
+      renderDiscoverFeed();
+    }
+
+    function toggleIngredientFilter(ingKey) {
+      if (!Array.isArray(state.selectedIngredients)) {
+        state.selectedIngredients = [];
+      }
+      const idx = state.selectedIngredients.indexOf(ingKey);
+      if (idx > -1) {
+        state.selectedIngredients.splice(idx, 1);
+      } else {
+        state.selectedIngredients.push(ingKey);
+      }
+      renderCategoryPills();
+      renderDiscoverFeed();
+    }
+
+    function resetAllFilters() {
+      state.selectedCategories = [];
+      state.selectedCategory = "All";
+      state.selectedIngredients = [];
+      renderCategoryPills();
+      renderDiscoverFeed();
+      renderWelcomeCravingModal();
+    }
+
+    function renderWelcomeCravingModal() {
+      const grid = document.getElementById("welcomeIngredientGrid");
+      const countEl = document.getElementById("welcomeSelectedCount");
+      const showBtn = document.getElementById("welcomeShowBtn");
+      const activeIngs = Array.isArray(state.selectedIngredients) ? state.selectedIngredients : [];
+      const isDa = state.lang === "da";
+
+      if (countEl) {
+        countEl.textContent = activeIngs.length > 0 ? `${activeIngs.length} ${isDa ? "valgt" : "selected"}` : "";
+      }
+      if (showBtn) {
+        const matchCount = getFilteredRecipes().length;
+        showBtn.textContent = activeIngs.length > 0
+          ? (isDa ? `Vis ${matchCount} matchende opskrift${matchCount === 1 ? "" : "er"}` : `Show ${matchCount} Matching Recipe${matchCount === 1 ? "" : "s"}`)
+          : (isDa ? "Vis opskrifter" : "Show Recipes");
+      }
+      if (!grid) return;
+
+      grid.innerHTML = FILTER_INGREDIENT_OPTIONS.map(opt => {
+        const active = activeIngs.includes(opt.key);
+        const label = isDa ? opt.da : opt.en;
+        return `
+          <button
+            type="button"
+            onclick="toggleWelcomeIngredient('${escapeJs(opt.key)}')"
+            class="ios-press filter-ing-chip ${active ? "active" : ""}">
+            <span>${escapeHtml(label)}</span>
+            <span>${active ? "✓" : "+"}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function toggleWelcomeIngredient(ingKey) {
+      toggleIngredientFilter(ingKey);
+      renderWelcomeCravingModal();
+    }
+
+    function applyWelcomeSelection() {
+      const modal = document.getElementById("welcomeCravingModal");
+      if (modal) modal.classList.add("hidden");
+      switchTab("recipes");
+      renderCategoryPills();
+      renderDiscoverFeed();
+    }
+
+    function closeWelcomeCravingModal(clearSelection) {
+      if (clearSelection) {
+        state.selectedIngredients = [];
+        renderCategoryPills();
+        renderDiscoverFeed();
+      }
+      const modal = document.getElementById("welcomeCravingModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
     function renderCategoryPills() {
       const container = document.getElementById("categoryPills");
-      if (!container) return;
-      container.innerHTML = CATEGORIES.map(cat => `
+      const activeCats = getActiveCategoryFilters();
+      const activeIngs = Array.isArray(state.selectedIngredients) ? state.selectedIngredients : [];
+
+      if (container) {
+        container.innerHTML = CATEGORIES.map(cat => {
+          const isActive = cat === "All" ? activeCats.length === 0 : activeCats.includes(cat);
+          return `
+            <button
+              onclick="selectCategory('${escapeJs(cat)}')"
+              class="ios-press pill-btn ${isActive ? "active" : ""}">
+              ${escapeHtml(trCategory(cat))}
+            </button>
+          `;
+        }).join("");
+      }
+
+      const menuBtn = document.getElementById("filterMenuBtn");
+      const summaryEl = document.getElementById("activeFilterSummary");
+      const chipWrap = document.getElementById("activeFilterChipWrap");
+      const isFiltered = activeCats.length > 0 || activeIngs.length > 0;
+      if (menuBtn) {
+        menuBtn.classList.toggle("filtered", isFiltered);
+      }
+      if (chipWrap) {
+        chipWrap.classList.toggle("hidden", !isFiltered);
+      }
+      if (summaryEl) {
+        const parts = [
+          ...activeCats.map(c => trCategory(c)),
+          ...activeIngs.map(k => {
+            const opt = FILTER_INGREDIENT_OPTIONS.find(o => o.key === k);
+            return opt ? (state.lang === "da" ? opt.da : opt.en) : k;
+          })
+        ];
+        summaryEl.textContent = parts.join(" + ");
+        summaryEl.classList.toggle("hidden", !isFiltered);
+      }
+
+      const optionGrid = document.getElementById("filterOptionGrid");
+      if (optionGrid) {
+        optionGrid.innerHTML = CATEGORIES.map(cat => {
+          const active = cat === "All" ? activeCats.length === 0 : activeCats.includes(cat);
+          return `
+            <button
+              onclick="toggleCategoryFilter('${escapeJs(cat)}');"
+              class="ios-press filter-option-btn ${active ? "active" : ""}">
+              <span>${escapeHtml(trCategory(cat))}</span>
+              <span>${active ? "✓" : "+"}</span>
+            </button>
+          `;
+        }).join("");
+      }
+
+      const ingGrid = document.getElementById("filterIngredientGrid");
+      const ingCountEl = document.getElementById("selectedIngCountLabel");
+      if (ingCountEl) {
+        ingCountEl.textContent = activeIngs.length > 0 ? `${activeIngs.length}` : "";
+      }
+      if (ingGrid) {
+        ingGrid.innerHTML = FILTER_INGREDIENT_OPTIONS.map(opt => {
+          const active = activeIngs.includes(opt.key);
+          const label = state.lang === "da" ? opt.da : opt.en;
+          return `
+            <button
+              type="button"
+              onclick="toggleIngredientFilter('${escapeJs(opt.key)}')"
+              class="ios-press filter-ing-chip ${active ? "active" : ""}">
+              <span>${escapeHtml(label)}</span>
+              <span>${active ? "✓" : ""}</span>
+            </button>
+          `;
+        }).join("");
+      }
+    }
+
+    function openFilterMenuModal() {
+      renderCategoryPills();
+      const modal = document.getElementById("filterMenuModal");
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeFilterMenuModal() {
+      const modal = document.getElementById("filterMenuModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    /* =========================================================================
+       HOW DO I COOK IT? INTERACTIVE FOOD & MEAT DONENESS GUIDE
+       ========================================================================= */
+    const COOK_GUIDE_ITEMS = [
+      {
+        id: "steak",
+        emoji: "🥩",
+        en: "Beef Steak",
+        da: "Oksebøf (Ribeye / Filet)",
+        modes: [
+          {
+            id: "rare",
+            en: "Rare",
+            da: "Rød (Rare)",
+            temp: "52°C / 125°F",
+            timeLabel: "2–3 min / side",
+            timerMins: 3,
+            color: "#DC2626",
+            enDesc: "Cool red center, soft and juicy. Sear in smoking-hot oil & butter for 2–3 mins per side (for a 2.5 cm / 1-inch steak), then rest 5 mins.",
+            daDesc: "Kølig rød kerne, helt blød og saftig. Steg på rygende varm pande i olie & smør i 2–3 min. pr. side (2,5 cm tyk bøf), og lad hvile 5 min."
+          },
+          {
+            id: "medium-rare",
+            en: "Medium Rare",
+            da: "Rosa / Medium Rare",
+            temp: "55°C / 131°F",
+            timeLabel: "3–4 min / side",
+            timerMins: 4,
+            color: "#E11D48",
+            enDesc: "Warm red-pink center—the steakhouse sweet spot. Sear 3–4 mins per side, basting with garlic butter in the last minute. Rest 5 mins.",
+            daDesc: "Varm rød-rosa kerne — den klassiske bøf-tilberedning. Steg 3–4 min. pr. side, øs hvidløgssmør over det sidste minut, og lad hvile 5 min."
+          },
+          {
+            id: "medium",
+            en: "Medium",
+            da: "Medium",
+            temp: "60°C / 140°F",
+            timeLabel: "4–5 min / side",
+            timerMins: 5,
+            color: "#EA580C",
+            enDesc: "Warm pink center with a firm, browned crust. Sear 4–5 mins per side over medium-high heat, then rest 5 mins before slicing.",
+            daDesc: "Varm rosa midte med en fast, gylden stegeskorpe. Steg 4–5 min. pr. side ved middel-høj varme, og lad hvile 5 min. før udskæring."
+          },
+          {
+            id: "medium-well",
+            en: "Medium Well",
+            da: "Medium Well",
+            temp: "65°C / 149°F",
+            timeLabel: "5–6 min / side",
+            timerMins: 6,
+            color: "#D97706",
+            enDesc: "Mostly browned with just a thin hint of pink in the middle. Sear 3 mins high heat per side, then finish 2–3 mins on medium heat.",
+            daDesc: "Næsten gennemstegt med kun en svag rosa stribe i midten. Brun 3 min. pr. side ved høj varme, og steg færdig 2–3 min. ved middel varme."
+          },
+          {
+            id: "well-done",
+            en: "Well Done",
+            da: "Gennemstegt (Well Done)",
+            temp: "71°C / 160°F",
+            timeLabel: "6–7 min / side",
+            timerMins: 7,
+            color: "#78350F",
+            enDesc: "Fully cooked brown throughout with no pink. Sear 3 mins per side, lower heat to medium, and cook 3–4 mins more while basting with butter so it stays moist.",
+            daDesc: "Helt gennemstegt uden rosa midte. Brun 3 min. pr. side, skru ned på middel varme, og steg 3–4 min. mere mens du øser smør over, så den forbliver saftig."
+          }
+        ]
+      },
+      {
+        id: "chicken-breast",
+        emoji: "🍗",
+        en: "Chicken Breast",
+        da: "Kyllingebryst",
+        modes: [
+          {
+            id: "pan-sear",
+            en: "Pan-Seared Juicy",
+            da: "Pandestegt & saftig",
+            temp: "74°C / 165°F",
+            timeLabel: "5–6 min / side",
+            timerMins: 6,
+            color: "#D97706",
+            enDesc: "Pound to even thickness. Sear in oil & butter over medium-high heat for 5–6 mins per side until golden and 74°C (165°F) inside. Rest 3 mins.",
+            daDesc: "Bank brystet jævnt. Steg i olie og smør ved middel-høj varme i 5–6 min. pr. side til det er gyldent og 74°C indeni. Lad hvile 3 min."
+          },
+          {
+            id: "oven-bake",
+            en: "Oven Baked",
+            da: "Ovnbagt",
+            temp: "74°C / 165°F",
+            timeLabel: "18–22 min @ 200°C",
+            timerMins: 20,
+            color: "#EA580C",
+            enDesc: "Coat with olive oil and spices. Bake at 200°C (400°F) for 18–22 mins until internal temp hits 74°C (165°F).",
+            daDesc: "Vend i olivenolie og krydderier. Bag ved 200°C i 18–22 min., til kernetemperaturen rammer 74°C."
+          },
+          {
+            id: "air-fryer",
+            en: "Air Fryer",
+            da: "Airfryer",
+            temp: "74°C / 165°F",
+            timeLabel: "12–15 min @ 190°C",
+            timerMins: 14,
+            color: "#D9482B",
+            enDesc: "Lightly oil seasoned chicken breasts and air-fry at 190°C (375°F) for 12–15 mins, flipping halfway through.",
+            daDesc: "Pensl krydret kyllingebryst med lidt olie og tilbered i airfryer ved 190°C i 12–15 min. — vend halvvejs."
+          }
+        ]
+      },
+      {
+        id: "chicken-thighs",
+        emoji: "🍖",
+        en: "Chicken Thighs",
+        da: "Kyllingelår",
+        modes: [
+          {
+            id: "boneless-skillet",
+            en: "Boneless Pan-Seared",
+            da: "Udbenede på pande",
+            temp: "80°C / 175°F",
+            timeLabel: "6–7 min / side",
+            timerMins: 7,
+            color: "#D97706",
+            enDesc: "Thighs stay juicy at higher temps! Sear over medium-high heat for 6–7 mins per side until deeply browned and tender.",
+            daDesc: "Kyllingelår bliver ekstra møre ved højere varme! Steg ved middel-høj varme i 6–7 min. pr. side til de er gyldne og møre."
+          },
+          {
+            id: "crispy-skin-oven",
+            en: "Crispy Skin Roast",
+            da: "Sprødt skind i ovn",
+            temp: "82°C / 180°F",
+            timeLabel: "30–35 min @ 210°C",
+            timerMins: 32,
+            color: "#B45309",
+            enDesc: "Pat skin dry, season with salt & paprika, and roast skin-side up at 210°C (410°F) for 30–35 mins until crackling crisp.",
+            daDesc: "Dup skindet tørt, krydr med salt og paprika, og steg med skindsiden opad ved 210°C i 30–35 min. til skindet er helt sprødt."
+          }
+        ]
+      },
+      {
+        id: "ground-beef",
+        emoji: "🍔",
+        en: "Ground Beef / Burger",
+        da: "Hakket oksekød / Burger",
+        modes: [
+          {
+            id: "smash-burger",
+            en: "Crispy Smash Patty",
+            da: "Sprød Smash-bøf",
+            temp: "71°C / 160°F",
+            timeLabel: "2–3 min + 1 min",
+            timerMins: 3,
+            color: "#DC2626",
+            enDesc: "Press beef ball flat on a smoking-hot skillet for 2–3 mins until lacy brown edges form, flip, add cheese, and cook 1 more min.",
+            daDesc: "Pres kødkuglen helt flad på en rygende varm pande i 2–3 min. til sprøde kanter dannes, vend, læg ost på, og steg 1 min. mere."
+          },
+          {
+            id: "thick-burger",
+            en: "Thick Juicy Burger",
+            da: "Tyk saftig burgerbøf",
+            temp: "71°C / 160°F",
+            timeLabel: "4–5 min / side",
+            timerMins: 5,
+            color: "#EA580C",
+            enDesc: "Sear 2 cm thick patties over medium-high heat for 4–5 mins per side without pressing down so juices stay locked inside.",
+            daDesc: "Steg 2 cm tykke bøffer ved middel-høj varme i 4–5 min. pr. side uden at trykke på dem, så saften bliver inde i bøffen."
+          },
+          {
+            id: "skillet-crumble",
+            en: "Browned Skillet Beef",
+            da: "Brunet på pande",
+            temp: "71°C / 160°F",
+            timeLabel: "6–8 min",
+            timerMins: 7,
+            color: "#78350F",
+            enDesc: "Cook over medium-high heat for 6–8 mins, breaking up chunks with a spoon until deeply browned with no pink remaining.",
+            daDesc: "Steg ved middel-høj varme i 6–8 min., mens du hakker kødet fra hinanden med en ske, til det er godt brunet."
+          }
+        ]
+      },
+      {
+        id: "pork",
+        emoji: "🥓",
+        en: "Pork Chops / Tenderloin",
+        da: "Svinekotelet / Mørbrad",
+        modes: [
+          {
+            id: "medium-juicy",
+            en: "Medium (Juicy Blush)",
+            da: "Medium (Saftig & mør)",
+            temp: "63°C / 145°F",
+            timeLabel: "4 min / side",
+            timerMins: 4,
+            color: "#E11D48",
+            enDesc: "Sear pork chops or tenderloin medallions in butter and oil for 4 mins per side until 63°C (145°F) inside, then rest 3 mins.",
+            daDesc: "Steg koteletter eller mørbradbøffer i smør og olie i 4 min. pr. side til 63°C indeni, og lad hvile 3 min."
+          },
+          {
+            id: "well-done-pork",
+            en: "Well Done",
+            da: "Gennemstegt",
+            temp: "71°C / 160°F",
+            timeLabel: "5–6 min / side",
+            timerMins: 6,
+            color: "#9A3412",
+            enDesc: "Sear 3 mins per side on medium-high, then lower heat and cook 2–3 mins more basting with garlic butter.",
+            daDesc: "Brun 3 min. pr. side ved middel-høj varme, skru ned, og steg 2–3 min. mere mens du øser hvidløgssmør over."
+          }
+        ]
+      },
+      {
+        id: "bacon",
+        emoji: "🥓",
+        en: "Bacon",
+        da: "Bacon",
+        modes: [
+          {
+            id: "crispy-pan",
+            en: "Extra Crispy (Cold Pan)",
+            da: "Ekstra sprød (kold pande)",
+            temp: "Golden Crisp",
+            timeLabel: "7–9 min",
+            timerMins: 8,
+            color: "#DC2626",
+            enDesc: "Lay bacon in a COLD skillet, turn heat to medium, and cook 7–9 mins flipping occasionally as the fat renders evenly.",
+            daDesc: "Læg bacon på en KOLD pande, tænd på middel varme, og steg i 7–9 min. mens du vender undervejs, så fedtet smelter jævnt."
+          },
+          {
+            id: "oven-bacon",
+            en: "Oven Sheet Pan",
+            da: "I ovn på bagepapir",
+            temp: "Even Crisp",
+            timeLabel: "15–18 min @ 200°C",
+            timerMins: 16,
+            color: "#D97706",
+            enDesc: "Arrange strips on parchment paper and bake at 200°C (400°F) for 15–18 mins with zero splatter.",
+            daDesc: "Læg skiverne på bagepapir og bag ved 200°C i 15–18 min. helt uden fedtsprøjt."
+          }
+        ]
+      },
+      {
+        id: "salmon",
+        emoji: "🐟",
+        en: "Salmon Fillet",
+        da: "Laksefilet",
+        modes: [
+          {
+            id: "medium-tender",
+            en: "Medium (Silky Center)",
+            da: "Medium (Saftig midte)",
+            temp: "52°C / 125°F",
+            timeLabel: "4 min skin + 2 min",
+            timerMins: 4,
+            color: "#F43F5E",
+            enDesc: "Place skin-side down in hot oil & butter for 4 mins until skin is crispy, flip, and cook 2 more mins.",
+            daDesc: "Læg med skindsiden nedad i varm olie og smør i 4 min. til skindet er sprødt, vend, og steg 2 min. mere."
+          },
+          {
+            id: "well-flaky",
+            en: "Fully Flaky",
+            da: "Gennemstegt & flager",
+            temp: "60°C / 140°F",
+            timeLabel: "5 min skin + 3 min",
+            timerMins: 5,
+            color: "#EA580C",
+            enDesc: "Cook skin-side down for 5 mins on medium heat, flip, and cook 3 more mins until opaque and flaky throughout.",
+            daDesc: "Steg med skindsiden nedad i 5 min. ved middel varme, vend, og steg 3 min. mere til den flager let."
+          }
+        ]
+      },
+      {
+        id: "shrimp",
+        emoji: "🍤",
+        en: "Shrimp / Prawns",
+        da: "Rejer",
+        modes: [
+          {
+            id: "pan-sear-shrimp",
+            en: "Garlic Butter Sear",
+            da: "Hvidløgssmør-stegt",
+            temp: "Pink C-Shape",
+            timeLabel: "2 min / side",
+            timerMins: 2,
+            color: "#F97316",
+            enDesc: "Sear raw peeled shrimp in hot butter & oil for 1.5–2 mins per side until pink and curled into a loose C-shape (an O means overcooked!).",
+            daDesc: "Steg rå pillede rejer i varmt smør og olie i 1,5–2 min. pr. side til de er lyserøde og formet som et C (et O betyder overstegt!)."
+          }
+        ]
+      },
+      {
+        id: "eggs",
+        emoji: "🥚",
+        en: "Eggs",
+        da: "Æg",
+        modes: [
+          {
+            id: "soft-boiled",
+            en: "Soft-Boiled (Jammy)",
+            da: "Blødkogt (Smilende)",
+            temp: "Runny / Jammy Yolk",
+            timeLabel: "6.5 min",
+            timerMins: 7,
+            color: "#F59E0B",
+            enDesc: "Gently lower cold eggs into boiling water for 6.5–7 mins, then immediately plunge into ice-cold water for 3 mins before peeling.",
+            daDesc: "Sænk forsigtigt kolde æg i kogende vand i 6,5–7 min., og læg dem straks i iskoldt vand i 3 min. før de pilles."
+          },
+          {
+            id: "hard-boiled",
+            en: "Hard-Boiled",
+            da: "Hårdkogt",
+            temp: "Firm Yolk",
+            timeLabel: "10 min",
+            timerMins: 10,
+            color: "#D97706",
+            enDesc: "Boil gently for 10 mins, then cool in cold water for 5 mins so the yolks stay bright yellow with no gray ring.",
+            daDesc: "Kog ved svag boblen i 10 min., og køl derefter af i koldt vand i 5 min., så blommen forbliver flot gul."
+          },
+          {
+            id: "crispy-fried",
+            en: "Crispy Butter Fried",
+            da: "Spejlæg i smør",
+            temp: "Runny Yolk",
+            timeLabel: "3 min",
+            timerMins: 3,
+            color: "#EA580C",
+            enDesc: "Melt butter over medium heat, crack in eggs, and cook 2.5–3 mins until whites are crisp-edged and yolks stay runny.",
+            daDesc: "Smelt smør ved middel varme, slå æggene ud, og steg 2,5–3 min. til hviden er sprød i kanten og blommen er flydende."
+          }
+        ]
+      },
+      {
+        id: "pasta-rice",
+        emoji: "🍝",
+        en: "Pasta & Rice",
+        da: "Pasta & Ris",
+        modes: [
+          {
+            id: "pasta-aldente",
+            en: "Pasta (Al Dente)",
+            da: "Pasta (Al Dente)",
+            temp: "Salted Boiling Water",
+            timeLabel: "8–10 min",
+            timerMins: 9,
+            color: "#D97706",
+            enDesc: "Boil in generously salted water for 1–2 mins less than package time, saving ½ cup starchy pasta water to emulsify your sauce.",
+            daDesc: "Kog i rigeligt saltet vand i 1–2 min. kortere end posens anvisning, og gem 1 dl kogevand til at gøre saucen cremet."
+          },
+          {
+            id: "jasmine-rice",
+            en: "Fluffy Jasmine / Basmati Rice",
+            da: "Luftige Jasmin- / Basmatiris",
+            temp: "1 : 1.5 Rice-to-Water",
+            timeLabel: "12 min simmer + 5 rest",
+            timerMins: 12,
+            color: "#059669",
+            enDesc: "Rinse rice, combine 1 cup rice with 1.5 cups water + pinch of salt, cover tightly on lowest heat for 12 mins, then rest covered 5 mins.",
+            daDesc: "Skyl risene, brug 1 del ris til 1,5 del vand + salt, kog under tætsluttende låg ved laveste blus i 12 min., og lad hvile 5 min."
+          }
+        ]
+      }
+    ];
+
+    let selectedCookFoodId = "steak";
+    let selectedCookModeId = "medium-rare";
+
+    function openCookGuideModal() {
+      renderCookGuideModal();
+      const modal = document.getElementById("cookGuideModal");
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeCookGuideModal() {
+      const modal = document.getElementById("cookGuideModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function selectCookGuideFood(foodId) {
+      selectedCookFoodId = foodId;
+      const item = COOK_GUIDE_ITEMS.find(i => i.id === foodId) || COOK_GUIDE_ITEMS[0];
+      selectedCookModeId = item.modes[0].id;
+      renderCookGuideModal();
+    }
+
+    function selectCookGuideMode(modeId) {
+      selectedCookModeId = modeId;
+      renderCookGuideModal();
+    }
+
+    function renderCookGuideModal() {
+      const foodGrid = document.getElementById("cookGuideFoodGrid");
+      const donenessSection = document.getElementById("cookGuideDonenessSection");
+      const donenessGrid = document.getElementById("cookGuideDonenessGrid");
+      const resultCard = document.getElementById("cookGuideResultCard");
+      if (!foodGrid || !donenessGrid || !resultCard) return;
+
+      const isDa = state.lang === "da";
+      const activeFood = COOK_GUIDE_ITEMS.find(i => i.id === selectedCookFoodId) || COOK_GUIDE_ITEMS[0];
+      const activeMode = activeFood.modes.find(m => m.id === selectedCookModeId) || activeFood.modes[0];
+
+      foodGrid.innerHTML = COOK_GUIDE_ITEMS.map(item => {
+        const active = item.id === activeFood.id;
+        return `
+          <button
+            type="button"
+            onclick="selectCookGuideFood('${escapeJs(item.id)}')"
+            class="ios-press filter-ing-chip ${active ? "active" : ""}">
+            <span>${item.emoji}</span>
+            <span>${escapeHtml(isDa ? item.da : item.en)}</span>
+          </button>
+        `;
+      }).join("");
+
+      if (donenessSection) {
+        donenessSection.classList.remove("hidden");
+      }
+
+      donenessGrid.innerHTML = activeFood.modes.map(mode => {
+        const active = mode.id === activeMode.id;
+        return `
+          <button
+            type="button"
+            onclick="selectCookGuideMode('${escapeJs(mode.id)}')"
+            class="ios-press filter-ing-chip ${active ? "active" : ""}">
+            <span>${escapeHtml(isDa ? mode.da : mode.en)}</span>
+          </button>
+        `;
+      }).join("");
+
+      const foodTitle = isDa ? activeFood.da : activeFood.en;
+      const modeTitle = isDa ? activeMode.da : activeMode.en;
+      const descText = isDa ? activeMode.daDesc : activeMode.enDesc;
+      const timerTitle = `${foodTitle} (${modeTitle})`;
+
+      resultCard.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:24px;">${activeFood.emoji}</span>
+            <div>
+              <div style="font-size:15px; font-weight:900; color:var(--ink);">${escapeHtml(foodTitle)}</div>
+              <div style="font-size:12.5px; font-weight:800; color:${activeMode.color};">${escapeHtml(modeTitle)}</div>
+            </div>
+          </div>
+          <span style="background:var(--bg-muted); padding:6px 10px; border-radius:10px; font-size:12px; font-weight:800; color:var(--ink);">🌡️ ${escapeHtml(activeMode.temp)}</span>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-muted); padding:9px 12px; border-radius:12px; margin-bottom:10px;">
+          <span style="font-size:12px; font-weight:700; color:var(--ink-secondary);">${isDa ? "Stegetid:" : "Cook Time:"}</span>
+          <strong style="font-size:13px; font-weight:900; color:var(--ink);">⏱ ${escapeHtml(activeMode.timeLabel)}</strong>
+        </div>
+
+        <p style="margin:0 0 12px; font-size:13.5px; line-height:1.5; color:var(--ink-secondary);">${escapeHtml(descText)}</p>
+
         <button
-          onclick="selectCategory('${escapeJs(cat)}')"
-          class="ios-press pill-btn ${state.selectedCategory === cat ? "active" : ""}">
-          ${escapeHtml(trCategory(cat))}
+          type="button"
+          onclick="startStepTimer(${activeMode.timerMins}, '${escapeJs(timerTitle)}'); closeCookGuideModal();"
+          class="ios-press submit-primary-btn"
+          style="height:44px; font-size:13.5px; display:flex; align-items:center; justify-content:center; gap:6px;">
+          <span>⏱</span>
+          <span>${isDa ? `Start ${activeMode.timerMins} min timer` : `Start ${activeMode.timerMins} min Timer`}</span>
         </button>
-      `).join("");
+      `;
     }
 
     function selectCategory(cat) {
-      state.selectedCategory = cat;
-      renderCategoryPills();
-      renderDiscoverFeed();
+      toggleCategoryFilter(cat);
     }
 
     function handleSearch(val) {
@@ -4109,23 +5045,48 @@
       renderDiscoverFeed();
     }
 
+    function recipeMatchesSingleCategory(r, cat) {
+      if (cat === "Lazy") {
+        return r.category === "Lazy" || (Array.isArray(r.tags) && r.tags.includes("Lazy")) || ((r.ingredients || []).length <= 4 && ((r.prepTime || 10) + (r.cookTime || 15)) <= 15);
+      }
+      if (cat === "No Veggies") {
+        return r.category === "No Veggies" || (Array.isArray(r.tags) && r.tags.includes("No Veggies"));
+      }
+      if (cat === "Weight Gain") {
+        return (r.calories || 0) >= 630 || r.category === "Weight Gain" || (Array.isArray(r.tags) && r.tags.includes("Weight Gain"));
+      }
+      if (cat === "Muscle Gain") {
+        return (r.protein || 0) >= 42 || r.category === "Muscle Gain" || (Array.isArray(r.tags) && r.tags.includes("Muscle Gain"));
+      }
+      return r.category === cat || (Array.isArray(r.tags) && r.tags.includes(cat));
+    }
+
     function getFilteredRecipes() {
+      const activeCats = getActiveCategoryFilters();
+      const activeIngs = Array.isArray(state.selectedIngredients) ? state.selectedIngredients : [];
+
       let list = state.recipes.filter(r => {
-        const cat = state.selectedCategory;
-        let matchesCat = true;
-        if (cat === "Lazy") {
-          matchesCat = r.category === "Lazy" || (Array.isArray(r.tags) && r.tags.includes("Lazy")) || ((r.ingredients || []).length <= 4 && ((r.prepTime || 10) + (r.cookTime || 15)) <= 15);
-        } else if (cat === "No Veggies") {
-          matchesCat = r.category === "No Veggies" || (Array.isArray(r.tags) && r.tags.includes("No Veggies"));
-        } else if (cat === "Weight Gain") {
-          matchesCat = (r.calories || 0) >= 630 || r.category === "Weight Gain" || (Array.isArray(r.tags) && r.tags.includes("Weight Gain"));
-        } else if (cat === "Muscle Gain") {
-          matchesCat = (r.protein || 0) >= 42 || r.category === "Muscle Gain" || (Array.isArray(r.tags) && r.tags.includes("Muscle Gain"));
-        } else if (cat !== "All") {
-          matchesCat = r.category === cat || (Array.isArray(r.tags) && r.tags.includes(cat));
+        // Combine selected category filters (recipe must satisfy each selected category filter)
+        if (activeCats.length > 0) {
+          const matchesAllCats = activeCats.every(cat => recipeMatchesSingleCategory(r, cat));
+          if (!matchesAllCats) return false;
         }
 
-        if (!matchesCat) return false;
+        // Combine selected ingredients (recipe must contain every selected ingredient)
+        if (activeIngs.length > 0) {
+          const ingText = [
+            r.title || "",
+            r.summary || "",
+            ...(r.ingredients || []).map(i => i.name || "")
+          ].join(" ").toLowerCase();
+
+          const matchesAllIngs = activeIngs.every(key => {
+            const variants = INGREDIENT_ALIASES[key] || [key, key.endsWith("s") ? key.slice(0, -1) : key + "s"];
+            return variants.some(v => ingText.includes(v));
+          });
+          if (!matchesAllIngs) return false;
+        }
+
         if (!state.searchQuery) return true;
 
         const q = state.searchQuery;
@@ -4136,11 +5097,11 @@
         return inTitle || inSummary || inCat || inIng;
       });
 
-      if (state.selectedCategory === "Lazy") {
+      if (activeCats.includes("Lazy")) {
         list = [...list].sort((a, b) => ((a.prepTime || 5) + (a.cookTime || 10)) - ((b.prepTime || 5) + (b.cookTime || 10)));
-      } else if (state.selectedCategory === "Weight Gain") {
+      } else if (activeCats.includes("Weight Gain")) {
         list = [...list].sort((a, b) => (b.calories || 0) - (a.calories || 0));
-      } else if (state.selectedCategory === "Muscle Gain") {
+      } else if (activeCats.includes("Muscle Gain")) {
         list = [...list].sort((a, b) => (b.protein || 0) - (a.protein || 0));
       }
 
@@ -4208,16 +5169,20 @@
     function renderDiscoverFeed() {
       const list = getFilteredRecipes();
       const feed = document.getElementById("recipeFeed");
-      document.getElementById("recipeCountLabel").textContent = `${list.length} ${list.length === 1 ? t("heartyRecipe") : t("heartyRecipes")}`;
+      if (!feed) return;
+      const countEl = document.getElementById("recipeCountLabel");
+      if (countEl) countEl.textContent = `${list.length} ${list.length === 1 ? t("heartyRecipe") : t("heartyRecipes")}`;
       const metaHint = document.querySelector(".feed-meta-highlight");
       if (metaHint) metaHint.textContent = t("tapToCook");
 
       if (list.length === 0) {
+        const hasFilters = getActiveCategoryFilters().length > 0 || (Array.isArray(state.selectedIngredients) && state.selectedIngredients.length > 0) || !!state.searchQuery;
         feed.innerHTML = `
           <div class="empty-card">
             <div class="empty-emoji">🔍</div>
             <h3>${state.lang === "da" ? "Ingen opskrifter fundet" : "No Recipes Found"}</h3>
-            <p>${state.lang === "da" ? "Prøv at søge på en anden ingrediens eller vælg en anden kategori." : "Try searching for another ingredient or switching categories."}</p>
+            <p>${state.lang === "da" ? "Prøv at fjerne et filter eller søge på en anden ingrediens." : "Try removing a filter or searching for another ingredient."}</p>
+            ${hasFilters ? `<button onclick="resetAllFilters(); clearSearch();" class="ios-press btn-dark" style="margin-top:14px;">${state.lang === "da" ? "Nulstil alle filtre" : "Reset All Filters"}</button>` : ""}
           </div>
         `;
         return;
@@ -4264,6 +5229,51 @@
     /* =========================================================================
        RECIPE DETAIL SHEET & PORTION SCALER
        ========================================================================= */
+    function parseLeadingQuantityFromName(name) {
+      if (!name || typeof name !== "string") return null;
+      // Match leading numbers or fractions like "500 g ...", "2.5 tbsp ...", "1/2 cup ..."
+      const match = name.trim().match(/^(\d+(?:\s*\/\s*\d+|\.\d+)?)\s*([a-zA-ZæøåÆØÅ%()-]+)?\s+(.+)$/);
+      if (!match) return null;
+
+      let numVal = 0;
+      const numPart = match[1].trim();
+      if (numPart.includes("/")) {
+        const [a, b] = numPart.split("/").map(Number);
+        if (!b) return null;
+        numVal = a / b;
+      } else {
+        numVal = parseFloat(numPart);
+      }
+      if (isNaN(numVal) || numVal <= 0) return null;
+
+      const unitPart = (match[2] || "").trim();
+      const restPart = match[3].trim();
+      return { qty: numVal, unit: unitPart, name: restPart };
+    }
+
+    function getScaledIngredientParts(ing, multiplier) {
+      if (ing && ing.qty !== null && ing.qty !== undefined && !isNaN(ing.qty)) {
+        return {
+          qtyStr: formatQuantity(ing.qty, multiplier),
+          unitStr: trUnit(ing.unit || ""),
+          nameStr: trText(ing.name || "")
+        };
+      }
+      const parsed = parseLeadingQuantityFromName(ing.name || "");
+      if (parsed) {
+        return {
+          qtyStr: formatQuantity(parsed.qty, multiplier),
+          unitStr: trUnit(parsed.unit),
+          nameStr: trText(parsed.name)
+        };
+      }
+      return {
+        qtyStr: "",
+        unitStr: "",
+        nameStr: trText(ing.name || "")
+      };
+    }
+
     function formatQuantity(qty, multiplier) {
       if (qty === null || qty === undefined || isNaN(qty)) return "";
       const val = qty * multiplier;
@@ -4274,9 +5284,9 @@
       const frac = Math.round((rounded - whole) * 100) / 100;
 
       let fracStr = "";
-      if (frac === 0.25) fracStr = "¼";
-      else if (frac === 0.5) fracStr = "½";
-      else if (frac === 0.75) fracStr = "¾";
+      if (Math.abs(frac - 0.25) < 0.02) fracStr = "¼";
+      else if (Math.abs(frac - 0.5) < 0.02) fracStr = "½";
+      else if (Math.abs(frac - 0.75) < 0.02) fracStr = "¾";
       else return rounded.toString();
 
       return whole > 0 ? `${whole}${fracStr}` : fracStr;
@@ -4338,8 +5348,7 @@
       const ingredientsHtml = recipe.ingredients.map((ing, idx) => {
         const key = `${recipe.id}_${idx}`;
         const checked = !!state.checkedIngredients[key];
-        const qtyStr = formatQuantity(ing.qty, state.portionMultiplier);
-        const unitStr = trUnit(ing.unit);
+        const { qtyStr, unitStr, nameStr } = getScaledIngredientParts(ing, state.portionMultiplier);
 
         return `
           <div onclick="toggleIngredientCheck('${recipe.id}', ${idx})" class="ios-press ingredient-row ${checked ? "checked" : ""}">
@@ -4347,8 +5356,8 @@
               ${checked ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ""}
             </div>
             <div class="ingredient-text">
-              ${qtyStr ? `<span class="qty-bold">${qtyStr} ${escapeHtml(unitStr)}</span> ` : ""}
-              <span>${escapeHtml(trText(ing.name))}</span>
+              ${qtyStr ? `<span class="qty-bold">${qtyStr}${unitStr ? " " + escapeHtml(unitStr) : ""}</span> ` : ""}
+              <span>${escapeHtml(nameStr)}</span>
             </div>
           </div>
         `;
@@ -4475,8 +5484,8 @@
 
       let addedCount = 0;
       recipe.ingredients.forEach(ing => {
-        const qtyStr = formatQuantity(ing.qty, state.portionMultiplier);
-        const text = `${qtyStr ? qtyStr + (ing.unit ? " " + ing.unit : "") + " " : ""}${ing.name}`.trim();
+        const { qtyStr, unitStr, nameStr } = getScaledIngredientParts(ing, state.portionMultiplier);
+        const text = `${qtyStr ? qtyStr + (unitStr ? " " + unitStr : "") + " " : ""}${nameStr}`.trim();
         const exists = state.shoppingList.some(
           item => !item.done && item.text.toLowerCase() === text.toLowerCase()
         );
@@ -4504,6 +5513,8 @@
       renderShoppingList();
       renderSavedFeed();
       updateShoppingBadge();
+      switchTab(state.activeTab || "recipes");
+      renderWelcomeCravingModal();
     }
 
     function addCustomShoppingItem(e) {
@@ -5241,7 +6252,9 @@
     let toastTimer = null;
     function showToast(message) {
       const toast = document.getElementById("iosToast");
-      document.getElementById("toastText").textContent = message;
+      const textEl = document.getElementById("toastText");
+      if (!toast || !textEl) return;
+      textEl.textContent = message;
       toast.classList.add("visible");
 
       if (toastTimer) clearTimeout(toastTimer);
